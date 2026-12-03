@@ -1,0 +1,17 @@
+Media Galaxy Cinema
+
+Film identifiers and factual metadata are drawn from Wikidata, distributed under CC0.
+https://www.wikidata.org/wiki/Wikidata:Licensing
+Each title links to its Wikidata item, including statement references and revision history.
+Release years may reflect a festival premiere. Runtimes may differ between cuts.
+Supplemental running times come from Yale Film Archive (Smoke Signals) and Into Film
+(The Myth of the American Sleepover). Their individual references are in facts.json.
+US ratings are shown when available. Television creators are credited for series.
+
+Programs, genre assignments, descriptions and directed recommendation judgments are
+original Media Galaxy editorial material authored with OpenAI GPT-6 (Codex).
+Recommendations reflect model inference. No audience ratings or reviews are used.
+The Kid (1921) links to its US publicity poster by an unknown artist.
+Wikimedia Commons identifies the poster as public domain in the United States.
+https://commons.wikimedia.org/wiki/File:CC_The_Kid_1921.jpg
+The static release serves film details as text and does not distribute the scan.

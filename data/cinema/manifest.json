@@ -1,0 +1,978 @@
+[
+  {
+    "program": "Dream lives",
+    "batch": "b4725f3263e2051aa92a65cdc944b6ca22c37e5eaebba69617d92b0a86ccb22d",
+    "sources": [
+      "film-Q289204",
+      "film-Q272608",
+      "film-Q695255",
+      "film-Q1205051",
+      "film-Q669622",
+      "film-Q862058",
+      "film-Q110278",
+      "film-Q151792"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Small-town frequencies",
+    "batch": "491af0b05130882df56990dbf6cb9faf1465febd359edd11368db24d6964b564",
+    "sources": [
+      "film-Q2085",
+      "film-Q660950",
+      "film-Q1421747",
+      "film-Q135315",
+      "film-Q1169762",
+      "film-Q913439",
+      "film-Q1218959",
+      "film-Q300439"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "After the disappearance",
+    "batch": "3390c858108da6cfc8a65319e3c1a926e48573728af679b6675b12006d62dc2c",
+    "sources": [
+      "film-Q1140578",
+      "film-Q23971551",
+      "film-Q660245",
+      "film-Q13370821",
+      "film-Q865907",
+      "film-Q1895379",
+      "film-Q16468818",
+      "film-Q6477009"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Bodies under pressure",
+    "batch": "8da598c0eb87ae6160d205c436817d4ac3f8beac95785fdd90b27c32ff760964",
+    "sources": [
+      "film-Q180214",
+      "film-Q15648198",
+      "film-Q625780",
+      "film-Q139326",
+      "film-Q108695969",
+      "film-Q65158549",
+      "film-Q22252144",
+      "film-Q28369564"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "In the margins of the frame",
+    "batch": "26314aa1e6c67fcea9ef7fabd64600a9cbf5bdc6330fae88bfdcc01c37b1e143",
+    "sources": [
+      "film-Q272860",
+      "film-Q11618",
+      "film-Q1195447",
+      "film-Q1132629",
+      "film-Q937762",
+      "film-Q185884",
+      "film-Q55402791",
+      "film-Q913440"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Desert power",
+    "batch": "7f12cf324ee86ba41e9c68797eb58954d6ef8fefb7ffec85837c04dcf3995e16",
+    "sources": [
+      "film-Q60834962",
+      "film-Q109228991",
+      "film-Q228186",
+      "film-Q1042931",
+      "film-Q212775",
+      "film-Q1198096",
+      "film-Q207698",
+      "film-Q302490"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Passing in the city",
+    "batch": "cbae16f58b90745015dfd58e20eeabdb80bfb4e8a9aaea97d9a982079d4a2bbe",
+    "sources": [
+      "film-Q766263",
+      "film-Q659609",
+      "film-Q107270",
+      "film-Q814296",
+      "film-Q1353408",
+      "film-Q6806762",
+      "film-Q16822530",
+      "film-Q1214594"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Criminal chatter",
+    "batch": "b15b16924b98cfaa752486465d28672d0fd6a7cb2030aa23c2eceb8194a6ec07",
+    "sources": [
+      "film-Q104123",
+      "film-Q571183",
+      "film-Q431252",
+      "film-Q1197489",
+      "film-Q18415459",
+      "film-Q1423695",
+      "film-Q244931",
+      "film-Q288355"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Roads back home",
+    "batch": "e06a32dd89a1cb6a6c282b4db359f3a113ace3927e576297ff7b5a5ef31d160e",
+    "sources": [
+      "film-Q160946",
+      "film-Q1139454",
+      "film-Q694770",
+      "film-Q3337646",
+      "film-Q1116991",
+      "film-Q1171440",
+      "film-Q1344329",
+      "film-Q7545870"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Unlikely teachers",
+    "batch": "518d81cf3d27082112d14d1309393bc1ab77dc921878f815492511c7dfd0b65e",
+    "sources": [
+      "film-Q106316",
+      "film-Q193835",
+      "film-Q112114745",
+      "film-Q1753575",
+      "film-Q1140439",
+      "film-Q168862",
+      "film-Q1236851",
+      "film-Q1156078"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "The cost of a mask",
+    "batch": "69847513872e4dea37da6f136a6409cb57ce030406608c0accb1001bdf2fd7cd",
+    "sources": [
+      "film-Q2384094",
+      "film-Q810858",
+      "film-Q867283",
+      "film-Q29588607",
+      "film-Q213326",
+      "film-Q81205",
+      "film-Q189054",
+      "film-Q650613"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Civic nightmares",
+    "batch": "1a59f482c47b6a8597ff57f74f0d1726b44d7cd492a23a9824c877c35bcd24af",
+    "sources": [
+      "film-Q61117344",
+      "film-Q163872",
+      "film-Q189330",
+      "film-Q644987",
+      "film-Q339876",
+      "film-Q172975",
+      "film-Q657079",
+      "film-Q108525"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Love kept offstage",
+    "batch": "1435ea7f117fa4978ceb70e3854cd11f374affd7692e86b59c5e1114a26cde8e",
+    "sources": [
+      "film-Q160618",
+      "film-Q15963780",
+      "film-Q1625242",
+      "film-Q1056853",
+      "film-Q432088",
+      "film-Q1130664",
+      "film-Q28212152",
+      "film-Q21527875"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Signals",
+    "batch": "73218342edd63bb95830bde1f74a4ef717b37fe4aa00e2985cae97060f79d0dc",
+    "sources": [
+      "film-Q1009788",
+      "film-Q885488",
+      "film-Q761590",
+      "film-Q153882",
+      "film-Q68220947",
+      "film-Q1057788",
+      "film-Q1192193",
+      "film-Q1348177"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Uncertain witnesses",
+    "batch": "bdcab0518aaba92c65aa1959fd2193da77e80d17383d877b31f30a1aaded622e",
+    "sources": [
+      "film-Q658204",
+      "film-Q218172",
+      "film-Q196936",
+      "film-Q383173",
+      "film-Q34414",
+      "film-Q1218655",
+      "film-Q1146563",
+      "film-Q271830"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Architects of time",
+    "batch": "72cfb85582b6dbff5f6721ce69bc43ba38d1e1eb1712d5c7d3117af446041119",
+    "sources": [
+      "film-Q20382729",
+      "film-Q1434995",
+      "film-Q175038",
+      "film-Q451434",
+      "film-Q266209",
+      "film-Q17014394",
+      "film-Q510864",
+      "film-Q53719"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Lonely machines",
+    "batch": "84e413969ac2ba9a111542828cf26204e33567f8556330d0db969cabcec65354",
+    "sources": [
+      "film-Q26751",
+      "film-Q770904",
+      "film-Q104905",
+      "film-Q788822",
+      "film-Q16635326",
+      "film-Q184843",
+      "film-Q21500755",
+      "film-Q221113"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Alien eyes",
+    "batch": "f35a5eb99a67745b52e3615e7da7ba67e3fef6b6098ea8671670c12f0affd41d",
+    "sources": [
+      "film-Q4366287",
+      "film-Q1195431",
+      "film-Q1341009",
+      "film-Q955416",
+      "film-Q425992",
+      "film-Q320588",
+      "film-Q11621",
+      "film-Q336517"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Failed utopias",
+    "batch": "5874d6622e934ef071eccc40a7d11bebb49a717f53638e9df6816b28fe1f2dac",
+    "sources": [
+      "film-Q25057",
+      "film-Q221090",
+      "film-Q491800",
+      "film-Q783365",
+      "film-Q244604",
+      "film-Q1127281",
+      "film-Q492908",
+      "film-Q927826"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Oceanic thought",
+    "batch": "668142b682c6190a192c7c80d694ee9eb4867eb6247c41b19041bcacba895428",
+    "sources": [
+      "film-Q125772",
+      "film-Q103474",
+      "film-Q25136228",
+      "film-Q200437",
+      "film-Q270215",
+      "film-Q38774788",
+      "film-Q13417189",
+      "film-Q478212"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Strange households",
+    "batch": "95ff28794730fcc09a6c1d3ec85a382f5cfe5d5a9487e010739bf321d2713b05",
+    "sources": [
+      "film-Q1075918",
+      "film-Q332515",
+      "film-Q2731453",
+      "film-Q16996794",
+      "film-Q214801",
+      "film-Q18703032",
+      "film-Q727890",
+      "film-Q2104352"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Doubles",
+    "batch": "d39c3b3d6ba772dbaea0a84f39602bc72555c886d52504ca1c0773b9add8eb14",
+    "sources": [
+      "film-Q2844879",
+      "film-Q7730725",
+      "film-Q202548",
+      "film-Q635569",
+      "film-Q46551",
+      "film-Q1783269",
+      "film-Q390052",
+      "film-Q352431"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Night workers",
+    "batch": "59d2619e5295b908c1eaca41840937096f7714a7db7a5607f0f5ad5414c90330",
+    "sources": [
+      "film-Q110203",
+      "film-Q732960",
+      "film-Q1193098",
+      "film-Q599013",
+      "film-Q47221",
+      "film-Q15154975",
+      "film-Q574057",
+      "film-Q846209"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "People at work",
+    "batch": "6ae923d6222d15132dea74a6f334e176579e803a937e19f3475c11998a7cfa9a",
+    "sources": [
+      "film-Q679373",
+      "film-Q694140",
+      "film-Q624614",
+      "film-Q463832",
+      "film-Q206886",
+      "film-Q220955",
+      "film-Q60617937",
+      "film-Q785351"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Newsrooms",
+    "batch": "69bb643d9ad43a1de8eb760bb780d15d70f7fe35a6f82cbaee31c7552321708e",
+    "sources": [
+      "film-Q466781",
+      "film-Q18154496",
+      "film-Q1539062",
+      "film-Q319061",
+      "film-Q30203425",
+      "film-Q466436",
+      "film-Q1545826",
+      "film-Q1183253"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Improvised families",
+    "batch": "c915799d4dd4d36cec3bdc16c6f8faea8a6276c7a4739b7b357117bbb92326d5",
+    "sources": [
+      "film-Q48765577",
+      "film-Q29514872",
+      "film-Q47470782",
+      "film-Q20001112",
+      "film-Q22236109",
+      "film-Q603162",
+      "film-Q1653448",
+      "film-Q917278"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Friendship on foot",
+    "batch": "61d7e78763447dfbe7b2e1b53778a30fdffb22dbd3af0aeee264e158db4f5f7f",
+    "sources": [
+      "film-Q2018403",
+      "film-Q5478692",
+      "film-Q1811058",
+      "film-Q61696",
+      "film-Q1199628",
+      "film-Q1125451",
+      "film-Q1756560",
+      "film-Q675937"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Intimate geographies",
+    "batch": "5cccd52ca0e18ce300c9befeeaa1eba1518e16ab2b09b8f12d300d89165d7bab",
+    "sources": [
+      "film-Q30612286",
+      "film-Q23817035",
+      "film-Q63398229",
+      "film-Q27964497",
+      "film-Q54868300",
+      "film-Q639969",
+      "film-Q110161848",
+      "film-Q874074"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Summer's end",
+    "batch": "d6665da24049e6ed0d6ae780b5c2ea8de0ba38fb35f6035624b887ae5c773c97",
+    "sources": [
+      "film-Q111668106",
+      "film-Q3560878",
+      "film-Q13423400",
+      "film-Q128848",
+      "film-Q379994",
+      "film-Q7752961",
+      "film-Q16973734",
+      "film-Q494722"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Looking back at school",
+    "batch": "0355db3c068e7d04af7c54716e06dcd61196897d3050136da5ba054dd5319e88",
+    "sources": [
+      "film-Q27480769",
+      "film-Q1347393",
+      "film-Q47265121",
+      "film-Q21925075",
+      "film-Q55605752",
+      "film-Q39975",
+      "film-Q1302846",
+      "film-Q1206261"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Adolescent outsiders",
+    "batch": "610c97b2abbb0b704594be65ace5e3c4edfe99ec70e262359ebd3a0de1296c64",
+    "sources": [
+      "film-Q162331",
+      "film-Q1500326",
+      "film-Q139460",
+      "film-Q260509",
+      "film-Q2565420",
+      "film-Q368577",
+      "film-Q499152",
+      "film-Q2268134"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Rehearsing the self",
+    "batch": "fbd22bb6f0dae2cf5a51d23cd76df66f37a830dcaf5df3df615fe4a60b2bc139",
+    "sources": [
+      "film-Q1353441",
+      "film-Q13255497",
+      "film-Q1504568",
+      "film-Q200299",
+      "film-Q649165",
+      "film-Q860479",
+      "film-Q221249",
+      "film-Q1306380"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Songs as diaries",
+    "batch": "6c7260d0b04f14bdc6136b51187b0793c82d4c6383c65106b1c870fdd8e75466",
+    "sources": [
+      "film-Q137754",
+      "film-Q2340655",
+      "film-Q1128750",
+      "film-Q1113987",
+      "film-Q1285467",
+      "film-Q14878580",
+      "film-Q1752518",
+      "film-Q1305622"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Clubs and communities",
+    "batch": "891175589b174446b97432ec1fcb6abafdd702ca89b8b4c118e2dbb1314f35ec",
+    "sources": [
+      "film-Q918363",
+      "film-Q1753731",
+      "film-Q1481540",
+      "film-Q644065",
+      "film-Q217294",
+      "film-Q21819857",
+      "film-Q642410",
+      "film-Q726294"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Crime and memory",
+    "batch": "6f592e60e97c5c29085dd120b88293aa22319365de8e4e23ba50b01db95e6af7",
+    "sources": [
+      "film-Q190525",
+      "film-Q1382199",
+      "film-Q595047",
+      "film-Q205321",
+      "film-Q478209",
+      "film-Q193570",
+      "film-Q1400390",
+      "film-Q132351"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Professional thieves",
+    "batch": "2e6c889a9ca57a1969ec0a68872c99cf6e91c23bac4c6f60ff3dc7f4675b7bb3",
+    "sources": [
+      "film-Q1856418",
+      "film-Q592072",
+      "film-Q42198",
+      "film-Q728485",
+      "film-Q1416440",
+      "film-Q81224",
+      "film-Q633171",
+      "film-Q29163736"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Pressure cookers",
+    "batch": "205b605bef59a9056b55507e6cd1ecde1977301ed94520d7f6367df3a699a645",
+    "sources": [
+      "film-Q56312570",
+      "film-Q22350752",
+      "film-Q458656",
+      "film-Q1321503",
+      "film-Q98078759",
+      "film-Q580716",
+      "film-Q109284828",
+      "film-Q468697"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Border territories",
+    "batch": "c694192394420c1afa2c79e2ecbe4b64fd465d36535485aedfaa196c32a97d2b",
+    "sources": [
+      "film-Q930332",
+      "film-Q183081",
+      "film-Q20026847",
+      "film-Q564958",
+      "film-Q237222",
+      "film-Q301049",
+      "film-Q663763",
+      "film-Q1518218"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Western revision",
+    "batch": "ca5be03fb30225ebf988a8b4405d776b7c7ee89e120956c4c46d9afefb463451",
+    "sources": [
+      "film-Q104137",
+      "film-Q388950",
+      "film-Q1423362",
+      "film-Q555687",
+      "film-Q276769",
+      "film-Q232000",
+      "film-Q994481",
+      "film-Q1199406"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Frontier scale",
+    "batch": "a67f40001c6c238f6b2dec99c7bb06259c7128704ab0d870ccc0f384eb3028b6",
+    "sources": [
+      "film-Q3067606",
+      "film-Q65082453",
+      "film-Q547189",
+      "film-Q29877021",
+      "film-Q670378",
+      "film-Q28193",
+      "film-Q1325034",
+      "film-Q85323337"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Historical interiors",
+    "batch": "12a4e6f04609ff47ed555020af6a042aebd1a4843bcac35b86d2d53c04f82574",
+    "sources": [
+      "film-Q471716",
+      "film-Q1125442",
+      "film-Q22001133",
+      "film-Q596623",
+      "film-Q165392",
+      "film-Q913389",
+      "film-Q203574",
+      "film-Q673738"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Portrait sessions",
+    "batch": "25cad708e5d120bb847d48e41a25d81d981cb6863a21a349fa6237f546acc7d1",
+    "sources": [
+      "film-Q63246568",
+      "film-Q28840386",
+      "film-Q117315",
+      "film-Q1190988",
+      "film-Q392441",
+      "film-Q186504",
+      "film-Q1212928",
+      "film-Q188384"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Lovers through time",
+    "batch": "6c278b89bc049d4dccc6fa770c33c91f19f69f99cb95faa6cbb54a73f2d70851",
+    "sources": [
+      "film-Q652186",
+      "film-Q116025865",
+      "film-Q2628694",
+      "film-Q107466664",
+      "film-Q270510",
+      "film-Q163868",
+      "film-Q208269",
+      "film-Q16954098"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Fractured marriages",
+    "batch": "869e1e62d0bd98a6f21afc38fcbb8da36bc9aa967852247594f0f6bb7a5ae87c",
+    "sources": [
+      "film-Q2909183",
+      "film-Q48671199",
+      "film-Q676047",
+      "film-Q18642424",
+      "film-Q193577",
+      "film-Q325643",
+      "film-Q276299",
+      "film-Q1197427"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Brothers and sisters",
+    "batch": "2f1b827fa54d70dc102c513650327c011ee8bac2dc59f0109956030a89a937e1",
+    "sources": [
+      "film-Q2300341",
+      "film-Q1213010",
+      "film-Q1117613",
+      "film-Q935105",
+      "film-Q391172",
+      "film-Q4055443",
+      "film-Q1193138",
+      "film-Q503313"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Working lives",
+    "batch": "641dee1cecbd1104d45ed6ed0137c9cd0b2d17b16c6ecf9de43cbfbeaa43dfed",
+    "sources": [
+      "film-Q56604161",
+      "film-Q172837",
+      "film-Q15921236",
+      "film-Q1419066",
+      "film-Q1907380",
+      "film-Q775970",
+      "film-Q16937096",
+      "film-Q458629"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Factory rhythms",
+    "batch": "4bcf69ba750faa36bebe61ef709ded7e032d8f489c14c1f6b3f79a49715449bf",
+    "sources": [
+      "film-Q45602",
+      "film-Q885666",
+      "film-Q1215362",
+      "film-Q53096",
+      "film-Q1412037",
+      "film-Q1752675",
+      "film-Q3851789",
+      "film-Q211372"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Women on the road",
+    "batch": "7ec61d4d8fe32a473b2416ffbdfc7fe7795e838884ab1297073287b48dfc2f10",
+    "sources": [
+      "film-Q658041",
+      "film-Q2298257",
+      "film-Q21527818",
+      "film-Q61740820",
+      "film-Q916431",
+      "film-Q766135",
+      "film-Q1420421",
+      "film-Q644485"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Haunted spaces",
+    "batch": "bbc39abaf4c21fb442f7027462edd8e4cabb6fec3c1cdcc06407a6a57a60d13b",
+    "sources": [
+      "film-Q186341",
+      "film-Q666082",
+      "film-Q865987",
+      "film-Q16011764",
+      "film-Q923911",
+      "film-Q1168623",
+      "film-Q183063",
+      "film-Q1350521"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Folk rituals",
+    "batch": "f5818773d484ab7026bc7882bb06afad8fb5aea79711a74d2365f85d0222a3f5",
+    "sources": [
+      "film-Q1140649",
+      "film-Q55907451",
+      "film-Q19057481",
+      "film-Q2819736",
+      "film-Q465227",
+      "film-Q42837930",
+      "film-Q644554",
+      "film-Q111655610"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Creature features",
+    "batch": "b7470921b7fb2faf64f21ba8c3a36060904dac22915c62ecb5de65fad165d369",
+    "sources": [
+      "film-Q103569",
+      "film-Q210756",
+      "film-Q468700",
+      "film-Q598818",
+      "film-Q488222",
+      "film-Q189505",
+      "film-Q107176162",
+      "film-Q695209"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Drawing childhood",
+    "batch": "9db082a4751595883f6744cba6fa170d688ca62c33b76cea076ae5c8b5c351e2",
+    "sources": [
+      "film-Q39571",
+      "film-Q908816",
+      "film-Q17125101",
+      "film-Q19862858",
+      "film-Q68681463",
+      "film-Q196602",
+      "film-Q47482560",
+      "film-Q155653"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Drawn memories",
+    "batch": "c7bd71dad44c9a669eb1c987dc84b5c3a1ae71103f1c26908854dd96000dc4b1",
+    "sources": [
+      "film-Q1045889",
+      "film-Q477965",
+      "film-Q160793",
+      "film-Q76450209",
+      "film-Q939736",
+      "film-Q888136",
+      "film-Q888131",
+      "film-Q1128756"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Constructed worlds",
+    "batch": "887d76c3ae5c12b2110e497bbe89976d63bccb8bb5877c3ca736ad3591bc22ff",
+    "sources": [
+      "film-Q632668",
+      "film-Q465275",
+      "film-Q567591",
+      "film-Q779517",
+      "film-Q322328",
+      "film-Q28065409",
+      "film-Q156401",
+      "film-Q73895818"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Time in a city",
+    "batch": "520f1ebf6e2eed1d46a3492d4e36499d41075bf515617f403e8ea818c93aa658",
+    "sources": [
+      "film-Q1141252",
+      "film-Q1424258",
+      "film-Q605226",
+      "film-Q704513",
+      "film-Q588420",
+      "film-Q1574019",
+      "film-Q506279",
+      "film-Q614795"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Memory palaces",
+    "batch": "bfd845e4147148f6ba2770d02b1f1c9c129e27d1f8e5a8ce373e069e5f5564d4",
+    "sources": [
+      "film-Q225355",
+      "film-Q283036",
+      "film-Q1130211",
+      "film-Q1139458",
+      "film-Q838149",
+      "film-Q2290517",
+      "film-Q464032",
+      "film-Q710745"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Codes of honor",
+    "batch": "d97086a95896a2da743eedfbefdd4908deaa17b782f9e676b66b67c1eb817bfc",
+    "sources": [
+      "film-Q618499",
+      "film-Q327332",
+      "film-Q1584406",
+      "film-Q244878",
+      "film-Q1061541",
+      "film-Q752017",
+      "film-Q2044064",
+      "film-Q2184262"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Life under observation",
+    "batch": "a3985b7f79fd19d08f299f0f861fce045f1b73caa54d2b2ed28dce50173b6e43",
+    "sources": [
+      "film-Q1198812",
+      "film-Q681225",
+      "film-Q784812",
+      "film-Q2385009",
+      "film-Q828725",
+      "film-Q15087230",
+      "film-Q18202704",
+      "film-Q748851"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Journeys through loss",
+    "batch": "2d157cddb6504f513ab6ae12002a0629c7fa653ebdec0d19db3448c9e7244bf4",
+    "sources": [
+      "film-Q107107865",
+      "film-Q239756",
+      "film-Q932814",
+      "film-Q530812",
+      "film-Q1044598",
+      "film-Q19864603",
+      "film-Q273686",
+      "film-Q1164940"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Games of class",
+    "batch": "55c5ca572c972ce3c7b466c8a375e5521a42c90fe3681c5a573a3b81a5abc05d",
+    "sources": [
+      "film-Q61448040",
+      "film-Q2264443",
+      "film-Q748599",
+      "film-Q332427",
+      "film-Q308920",
+      "film-Q27964354",
+      "film-Q858216",
+      "film-Q20444585"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  },
+  {
+    "program": "Looking for home",
+    "batch": "782cf2fcd3ce1b9b5069fc885ab93a80cc529c8d940482a0c0d2f0aa9032363b",
+    "sources": [
+      "film-Q2308266",
+      "film-Q2355570",
+      "film-Q622380",
+      "film-Q622382",
+      "film-Q612298",
+      "film-Q2072055",
+      "film-Q1054036",
+      "film-Q374172"
+    ],
+    "atmosphere": 24,
+    "discovery": 16
+  }
+]

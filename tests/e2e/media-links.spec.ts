@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test'
+
+test('public links restore selections across history and reload', async ({ page, context }) => {
+  const heading = page.locator('.inspector h2')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Browse objects' }).waitFor()
+  await page.keyboard.type('southbound')
+  await expect(heading).toHaveText('Southbound')
+  const song = page.url()
+  expect(new URL(song).searchParams.get('mode')).toBe('music')
+  expect(new URL(song).searchParams.get('id')).toBeTruthy()
+  await page.getByRole('button', { name: 'Copy link' }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(song)
+  await page.getByRole('button', { name: 'Movies', exact: true }).click()
+  await page.getByRole('button', { name: 'About the movie atlas' }).waitFor()
+  await expect(page.getByRole('button', { name: 'About the movie atlas' })).toBeEnabled()
+  await page.keyboard.type('mulholland drive')
+  await expect(heading).toHaveText('Mulholland Drive')
+  expect(new URL(page.url()).searchParams.get('mode')).toBe('movies')
+  await page.reload()
+  await expect(heading).toHaveText('Mulholland Drive')
+  await page.goBack()
+  await expect(heading).toHaveCount(0)
+  await page.goBack()
+  await expect(heading).toHaveText('Southbound')
+  await page.goForward()
+  await expect(heading).toHaveCount(0)
+  await page.goForward()
+  await expect(heading).toHaveText('Mulholland Drive')
+})
+
+test('unavailable links leave the catalog explorable', async ({ page }) => {
+  for (const mode of ['movies', 'unknown']) {
+    await page.goto('/?mode=' + mode + '&id=unavailable')
+    await expect(page.getByText('This media link is unavailable.')).toBeVisible()
+    await expect(page.locator('.inspector')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Dismiss', exact: true }).click()
+    expect(new URL(page.url()).searchParams.has('id')).toBe(false)
+    await page.getByRole('button', { name: 'Browse objects' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+  }
+})

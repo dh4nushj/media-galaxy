@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.env
+.env.*
+*.tsbuildinfo
+test-results/
+playwright-report/
+data/raw/
+.aws/
+.codex/
+.agents/
+
+data/imports/
+data/private/

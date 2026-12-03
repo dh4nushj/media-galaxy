@@ -1,0 +1,26 @@
+Media Galaxy music catalog — MagnaTagATune comparison atlas
+
+Source: MagnaTagATune, collected by Edith Law, Olivier Gillet and collaborators,
+with music by the credited Magnatune artists. Authorized archive, City University MIRG:
+https://mirg.city.ac.uk/codeapps/the-magnatagatune-dataset
+https://tagatune.org/details.html
+
+Edith Law, Kris West, Michael Mandel, Mert Bay and J. Stephen Downie (2009).
+Evaluation of algorithms using games: the case of music annotation. ISMIR.
+
+TagATune game: Edith Law and Luis von Ahn (2009). Input-agreement: A New
+Mechanism for Data Collection Using Human Computation Games. CHI.
+
+Source data and this adapted catalog: Creative Commons Attribution-
+NonCommercial-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+Media Galaxy modifications: excerpts merged by recording identity, human
+odd-one-out votes aggregated into symmetric recording pairs, tags grouped,
+subset selected and three-dimensional layout derived from observed edges.
+A percentage is the favorable share of votes across comparisons involving
+this pair. It is conditional on the competing third excerpts. Both directions
+represent the same evidence. Position and shared genre never create a link.
+Popularity and release years are unavailable. Node size reflects relative
+favorable vote count within the loaded catalog, using a cubic importance curve.
+No audio or artwork included.
