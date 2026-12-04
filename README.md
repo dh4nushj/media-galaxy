@@ -17,7 +17,7 @@ Explore music and cinema as a 3D map. Each star is a recording, film or TV work.
 | Atlas | Works | Directed links | Evidence |
 | --- | ---: | ---: | --- |
 | Music | 1,307 | 5,993 | Original directed editorial recommendations |
-| Cinema | 4,000 | 12,002 | Original editorial judgments and aggregate MovieTweetings evidence |
+| Cinema | 4,003 | 12,039 | Original editorial judgments and aggregate MovieTweetings evidence |
 | Synthetic music and movies | 126 each | 630 each | Deterministic development fixtures |
 
 **Music.** The production atlas preserves the curated recording graph, including direction, category ranks, explanations, stellar diameters and positions. Public bibliographic credits are independently sourced from MusicBrainz. The release identifies 1,304 recordings by title and artist. Three use numbered labels pending independent credit verification. Album credits are available for 1,202 recordings. Core facts use CC0 and the normalized community tags carry CC BY-NC-SA 3.0. The percentage-based MagnaTagATune graph belongs to the earlier demo. Its license and attribution are retained with the archive. [Recording credits](public/licenses/recordings.txt) · [Archive attribution](public/licenses/magnatagatune.txt)

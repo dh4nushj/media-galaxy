@@ -4,7 +4,7 @@ import { validateGraph } from '../src/graph/schema'
 
 it.each([
   ['music', 'recordings', 'curated-music', 1307, 5993],
-  ['movies', 'cinema', 'expanded-cinema', 4000, 12002],
+  ['movies', 'cinema', 'expanded-cinema', 4003, 12039],
 ] as const)('validates the production %s graph and its directed links', (medium, file, source, nodes, edges) => {
   const data = JSON.parse(readFileSync(`public/data/${file}.json`, 'utf8'))
   const graph = validateGraph(data, medium)
