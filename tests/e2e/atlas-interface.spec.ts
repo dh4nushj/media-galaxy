@@ -57,7 +57,7 @@ test('dismisses the first visit guide and reopens instructions and catalog color
       await page.getByText('Exploration instructions', { exact: true }).tap()
       await expect(page.getByText(/Scroll or pinch to zoom/)).toBeVisible()
       await page.getByText('Color legend', { exact: true }).tap()
-      const file = medium === 'music' ? 'music-real' : 'movies-curated'
+      const file = medium === 'music' ? 'recordings' : 'cinema'
       const graph = await (await page.request.get(new URL('/data/' + file + '.json', page.url()).href)).json()
       await expect(page.locator('.color-legend li')).toHaveText(graph.groups.map((g: { name: string }) => g.name))
       await page.getByRole('button', { name: 'Close atlas information' }).tap()

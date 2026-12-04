@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import synthetic from '../../public/data/music.json' with { type: 'json' }
 
-test('licensed music loads locally and supports comparison traversal and a weighted journey', async ({
+test('licensed music loads locally and supports curated traversal and a weighted journey', async ({
   page,
 }) => {
   const external: string[] = []
@@ -13,41 +13,39 @@ test('licensed music loads locally and supports comparison traversal and a weigh
   await expect(page.locator('[data-mode="3D"]')).toBeVisible()
   await page.getByRole('button', { name: 'About the music atlas' }).click()
   await expect(
-    page.getByRole('link', { name: /MagnaTagATune/ }),
-  ).toHaveAttribute('href', './licenses/magnatagatune.txt')
+    page.getByRole('link', { name: /Curated recordings/ }),
+  ).toHaveAttribute('href', './licenses/recordings.txt')
   await page.keyboard.press('Escape')
-  await page.keyboard.type('southbound')
-  await expect(page.locator('.inspector h2')).toHaveText('Southbound')
-  await expect(page.locator('.inspector .meta')).toHaveText('Rapoon')
-  await expect(page.locator('.related summary')).toContainText(
-    'Listener comparisons',
+  await page.keyboard.type('one more time')
+  await expect(page.locator('.inspector h2')).toHaveText('One More Time')
+  await expect(page.locator('.inspector')).toContainText('Daft Punk')
+  await expect(page.locator('.curation-credit').first()).toContainText(
+    'AI-curated recommendations',
   )
-  await page.getByRole('button', { name: /Umi no kami ni kansha/ }).click()
+  await page.getByRole('button', { name: /Around the World/ }).click()
   await expect(page.locator('.inspector h2')).toHaveText(
-    'Umi no kami ni kansha',
+    'Around the World',
   )
   await page.getByRole('button', { name: 'Explore this song' }).click()
   await page.getByRole('button', { name: 'Discovery trail' }).click()
   await page.getByRole('button', { name: 'Back', exact: true }).click()
-  await expect(page.locator('.inspector h2')).toHaveText('Southbound')
+  await expect(page.locator('.inspector h2')).toHaveText('One More Time')
   await page.getByRole('button', { name: 'Find a Path' }).click()
-  await page.keyboard.type('maaz zami')
-  await expect(page.getByLabel('Graph route')).toContainText('2 links')
+  await page.keyboard.type('around the world')
+  await expect(page.getByLabel('Graph route')).toContainText('Around the World')
   await page.getByRole('button', { name: 'Journey', exact: true }).click()
   await page.getByRole('button', { name: 'Pause journey' }).click()
   await page.getByRole('button', { name: 'Skip to next stop' }).click()
   await expect(page.locator('.inspector h2')).toHaveText(
-    'Umi no kami ni kansha',
+    'Around the World',
   )
-  await page.getByLabel('Inspect journey stop').selectOption('2')
-  await expect(page.locator('.inspector h2')).toHaveText('Maaz zami')
   await page.getByRole('button', { name: 'Movies', exact: true }).click()
   await page.getByRole('button', { name: 'About the movie atlas' }).click()
   await expect(page.getByRole('link', { name: /Curated cinema/ })).toBeVisible()
   expect(external).toEqual([])
 })
 
-test.describe('Mobile music archive', () => {
+test.describe('Mobile curated music', () => {
   test.use({
     hasTouch: true,
     isMobile: true,
@@ -61,7 +59,7 @@ test.describe('Mobile music archive', () => {
     await expect(page.locator('[data-mode="3D"]')).toBeVisible()
     const about = page.getByRole('button', { name: 'About the music atlas' })
     await about.tap()
-    const credits = page.getByRole('link', { name: /MagnaTagATune/ })
+    const credits = page.getByRole('link', { name: /Curated recordings/ })
     await expect(credits).toBeVisible()
     const link = await about.boundingBox()
     const toggle = await page
@@ -72,7 +70,7 @@ test.describe('Mobile music archive', () => {
       (await credits.getAttribute('href'))!,
     )
     expect(response.ok()).toBe(true)
-    expect(await response.text()).toContain('NonCommercial-ShareAlike')
+    expect(await response.text()).toContain('CC BY-NC-SA 3.0')
     await page.getByRole('button', { name: 'Close atlas information' }).tap()
     await expect(about).toBeFocused()
     await page.getByRole('button', { name: 'Browse objects' }).tap()
@@ -81,8 +79,8 @@ test.describe('Mobile music archive', () => {
     await first.tap()
     const title = await page.locator('.inspector h2').innerText()
     expect(text).toContain(title)
-    await expect(page.locator('.related summary')).toContainText(
-      'Listener comparisons',
+    await expect(page.locator('.curation-credit').first()).toContainText(
+      'AI-curated recommendations',
     )
   })
 })
@@ -90,15 +88,15 @@ test.describe('Mobile music archive', () => {
 test('real catalog load rejects a mislabeled fixture and can retry', async ({
   page,
 }) => {
-  await page.route('**/data/music-real.json', (route) =>
+  await page.route('**/data/recordings.json', (route) =>
     route.fulfill({ json: synthetic }),
   )
   await page.goto('/')
   await expect(
     page.getByRole('heading', { name: 'Couldn’t load this atlas' }),
   ).toBeVisible()
-  await page.unroute('**/data/music-real.json')
+  await page.unroute('**/data/recordings.json')
   await page.getByRole('button', { name: 'Retry loading' }).click()
   await page.getByRole('button', { name: 'About the music atlas' }).click()
-  await expect(page.getByRole('link', { name: /MagnaTagATune/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Curated recordings/ })).toBeVisible()
 })

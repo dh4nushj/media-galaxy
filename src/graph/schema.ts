@@ -6,8 +6,8 @@ export interface Judgment {
   category: Category
   rank: number
   explanation: string
-  model: string
-  batch: string
+  model?: string
+  batch?: string
 }
 export interface Edge {
   to: string
@@ -38,6 +38,7 @@ export interface FilmDetails {
   rating?: string
 }
 export interface AtlasNode {
+  diameter?: number
   isrc?: string
   film?: FilmDetails
   id: string
@@ -59,7 +60,7 @@ export interface AtlasNode {
 export interface Graph {
   version: 1
   medium: Medium
-  source: 'synthetic' | 'magnatagatune' | 'apple-private' | 'curated-cinema' | 'local-cinema'
+  source: 'synthetic' | 'magnatagatune' | 'apple-private' | 'curated-cinema' | 'local-cinema' | 'curated-music' | 'expanded-cinema'
   provenance?: {
     mode?: 'observed' | 'hybrid' | 'curated'
     completed?: number
@@ -106,7 +107,7 @@ function musicalText(value: unknown): value is string {
     !/\d\s*(?:%|percent\b)|\b(?:listeners|fans|users) (?:also |often )?(?:voted|rated|streamed|listen to both)|\b(?:I|we) (?:listened to|measured|analy[sz]ed the audio)/i.test(value)
 }
 
-function editorialJudgments(value: unknown, ranks: Record<Category, number[]>): Judgment[] {
+function editorialJudgments(value: unknown, ranks: Record<Category, number[]>, published = false): Judgment[] {
   if (!Array.isArray(value) || !value.length || value.length > 2) throw new Error('Invalid curated edge')
   const categories = new Set<Category>()
   return value.map((j: unknown): Judgment => {
@@ -117,8 +118,8 @@ function editorialJudgments(value: unknown, ranks: Record<Category, number[]>): 
       (j.author !== undefined && (j.author !== 'user' || j.model !== 'You')) ||
       !string(j.explanation) || j.explanation.length > 500 ||
       (j.author !== 'user' && !musicalText(j.explanation)) ||
-      !string(j.model) || j.model.length > 120 ||
-      !string(j.batch) || !/^[a-f0-9]{64}$/.test(j.batch)
+      (published ? ('model' in j || 'batch' in j || 'author' in j) :
+        (!string(j.model) || j.model.length > 120 || !string(j.batch) || !/^[a-f0-9]{64}$/.test(j.batch)))
     ) throw new Error('Invalid curated judgment')
     categories.add(j.category)
     ranks[j.category].push(j.rank)
@@ -126,17 +127,16 @@ function editorialJudgments(value: unknown, ranks: Record<Category, number[]>): 
       ...(j.author === 'user' ? { author: 'user' as const } : {}),
       category: j.category,
       rank: j.rank,
-      model: j.model,
-      batch: j.batch,
+      ...(published ? {} : {model: j.model as string, batch: j.batch as string}),
       explanation: j.explanation,
     }
   })
 }
 
-function curatedEdge(edge: Record<string, unknown>, ranks: Record<Category, number[]>): Edge {
+function curatedEdge(edge: Record<string, unknown>, ranks: Record<Category, number[]>, published = false): Edge {
   if (edge.kind !== 'curated' || Object.keys(edge).some(k => !['to', 'kind', 'weight', 'judgments'].includes(k)))
     throw new Error('Invalid curated edge')
-  const judgments = editorialJudgments(edge.judgments, ranks)
+  const judgments = editorialJudgments(edge.judgments, ranks, published)
   const weight = 1 / (1 + Math.min(...judgments.map(j => j.rank)))
   if (edge.weight !== weight || !string(edge.to)) throw new Error('Invalid ordinal edge weight')
   return { to: edge.to, kind: 'curated', weight, judgments }
@@ -147,9 +147,9 @@ export function validateGraph(value: unknown, medium: Medium, allowLocalCinema =
     !record(value) ||
     value.version !== 1 ||
     !(
-      value.source === 'synthetic' || (medium === 'movies' && (value.source === 'curated-cinema' || allowLocalCinema && value.source === 'local-cinema')) ||
+      value.source === 'synthetic' || (medium === 'movies' && (value.source === 'curated-cinema' || value.source === 'expanded-cinema' || allowLocalCinema && value.source === 'local-cinema')) ||
       (medium === 'music' &&
-        (value.source === 'magnatagatune' || value.source === 'apple-private'))
+        (value.source === 'magnatagatune' || value.source === 'curated-music' || value.source === 'apple-private'))
     ) ||
     value.medium !== medium ||
     !Array.isArray(value.nodes) ||
@@ -158,7 +158,9 @@ export function validateGraph(value: unknown, medium: Medium, allowLocalCinema =
   ) {
     throw new Error('Unsupported atlas format')
   }
-  const expanded = value.source === 'local-cinema'
+  const publicMusic = value.source === 'curated-music'
+  const published = publicMusic || value.source === 'expanded-cinema'
+  const expanded = value.source === 'local-cinema' || value.source === 'expanded-cinema'
   const cinema = expanded || value.source === 'curated-cinema'
   const local = value.source === 'apple-private'
   const real = value.source !== 'synthetic'
@@ -169,23 +171,23 @@ export function validateGraph(value: unknown, medium: Medium, allowLocalCinema =
       !record(details) ||
       !string(details.dataset) ||
       !string(details.license) ||
-      details.dataset !== (expanded ? 'Local movie catalog' : cinema ? 'Media Galaxy Cinema' : local ? 'Local Apple library' : 'MagnaTagATune') ||
-      details.license !== (expanded ? 'Wikidata CC0; MovieTweetings MIT; original curation' : cinema ? 'Wikidata CC0; original curation' : local ? 'Private preview' : 'CC BY-NC-SA 3.0') ||
-      (cinema && details.mode !== 'curated') ||
+      details.dataset !== (publicMusic ? 'Media Galaxy Music' : value.source === 'expanded-cinema' ? 'Media Galaxy Cinema' : expanded ? 'Local movie catalog' : cinema ? 'Media Galaxy Cinema' : local ? 'Local Apple library' : 'MagnaTagATune') ||
+      details.license !== (publicMusic ? 'MusicBrainz CC0; tags CC BY-NC-SA 3.0; original curation' : expanded ? 'Wikidata CC0; MovieTweetings MIT; original curation' : cinema ? 'Wikidata CC0; original curation' : local ? 'Private preview' : 'CC BY-NC-SA 3.0') ||
+      ((publicMusic || cinema) && details.mode !== 'curated') ||
       (local && details.mode !== 'observed' && details.mode !== 'hybrid' && details.mode !== 'curated') ||
       !string(details.version) ||
       !string(details.layout)
     )
       throw new Error('Invalid catalog provenance')
     provenance = {
-      ...(local || cinema ? { mode: details.mode as 'observed' | 'hybrid' | 'curated' } : {}),
+      ...(publicMusic || local || cinema ? { mode: details.mode as 'observed' | 'hybrid' | 'curated' } : {}),
       dataset: details.dataset,
       license: details.license,
       version: details.version,
       layout: details.layout,
     }
   }
-  const curated = (local || cinema) && provenance?.mode === 'curated'
+  const curated = (publicMusic || local || cinema) && provenance?.mode === 'curated'
   const groups = value.groups.map((g: unknown) => {
     if (
       !record(g) ||
@@ -222,13 +224,15 @@ export function validateGraph(value: unknown, medium: Medium, allowLocalCinema =
       !Array.isArray(n.edges)
     )
       throw new Error('Invalid or duplicate node')
+    if (publicMusic && (typeof n.diameter !== 'number' || !Number.isFinite(n.diameter) || n.diameter < 1.48 || n.diameter > 9.181))
+      throw new Error('Invalid published stellar diameter')
     if (n.isrc !== undefined && (!local || typeof n.isrc !== 'string' || !/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(n.isrc)))
       throw new Error('Invalid recording code')
-    if (local && (typeof n.album !== 'string' || n.popularity !== null))
+    if ((publicMusic || local) && (typeof n.album !== 'string' || n.popularity !== null))
       throw new Error('Invalid private metadata')
     const abstentions: Partial<Record<Category, string>> = {}
     if (curated) {
-      if (typeof n.curated !== 'boolean' || !record(n.abstentions) || !(cinema ? /^film-Q[1-9]\d*$/ : /^lib-[a-f0-9]{32}$/).test(n.id))
+      if (typeof n.curated !== 'boolean' || !record(n.abstentions) || !(cinema ? /^film-Q[1-9]\d*$/ : publicMusic ? /^recording-[0-9]{4}$/ : /^lib-[a-f0-9]{32}$/).test(n.id))
         throw new Error('Invalid curation status or recording ID')
       for (const [category, reason] of Object.entries(n.abstentions)) {
         if ((category !== 'atmosphere' && category !== 'discovery') || !musicalText(reason))
@@ -268,11 +272,11 @@ export function validateGraph(value: unknown, medium: Medium, allowLocalCinema =
         if (e.source !== 'MovieTweetings' || !integer(e.shared) || e.shared < 20 ||
             typeof e.cosine !== 'number' || !Number.isFinite(e.cosine) || e.cosine <= 0 || e.cosine > 1 ||
             e.weight < .22 || Math.abs(e.weight - e.cosine * e.shared / (e.shared + 40)) > 1e-7) throw new Error('Invalid community evidence')
-        const judgments = e.judgments === undefined ? undefined : editorialJudgments(e.judgments, ranks)
+        const judgments = e.judgments === undefined ? undefined : editorialJudgments(e.judgments, ranks, published)
         return { to: e.to, kind: 'community', source: e.source, weight: e.weight, shared: e.shared, cosine: e.cosine, ...(judgments ? { judgments } : {}) }
       }
       if (curated) {
-        return curatedEdge(e, ranks)
+        return curatedEdge(e, ranks, published)
       }
       if (local && e.kind === 'inferred') {
         if (
@@ -339,7 +343,8 @@ export function validateGraph(value: unknown, medium: Medium, allowLocalCinema =
       ...(placement === undefined ? {} : { placement: placement as AtlasNode['placement'] }),
       ...(curated ? { curated: n.curated as boolean, abstentions } : {}),
       ...(typeof n.isrc === 'string' ? { isrc: n.isrc } : {}),
-      ...(local ? { album: n.album as string } : {}),
+      ...(publicMusic ? { diameter: n.diameter as number } : {}),
+      ...(publicMusic || local ? { album: n.album as string } : {}),
       id: n.id,
       title: n.title,
       creator: n.creator,
@@ -388,7 +393,7 @@ export function validateGraph(value: unknown, medium: Medium, allowLocalCinema =
   }
   return {
     version: 1,
-    source: expanded ? 'local-cinema' : cinema ? 'curated-cinema' : local ? 'apple-private' : real ? 'magnatagatune' : 'synthetic',
+    source: value.source,
     provenance,
     medium,
     groups,

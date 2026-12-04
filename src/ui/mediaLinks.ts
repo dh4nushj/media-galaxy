@@ -5,7 +5,7 @@ export function publicSession() {
 }
 
 export function shareable(graph: Graph) {
-  return publicSession() && ['magnatagatune', 'curated-cinema', 'synthetic'].includes(graph.source)
+  return publicSession() && ['magnatagatune', 'curated-cinema', 'expanded-cinema', 'curated-music', 'synthetic'].includes(graph.source)
 }
 
 export function readMediaLink() {

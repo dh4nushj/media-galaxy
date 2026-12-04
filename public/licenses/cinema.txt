@@ -10,8 +10,17 @@ US ratings are shown when available. Television creators are credited for series
 
 Programs, genre assignments, descriptions and directed recommendation judgments are
 original Media Galaxy editorial material authored with OpenAI GPT-6 (Codex).
-Recommendations reflect model inference. No audience ratings or reviews are used.
+Recommendations reflect model inference. The original 488-title cinema catalog uses editorial recommendations.
 The Kid (1921) links to its US publicity poster by an unknown artist.
 Wikimedia Commons identifies the poster as public domain in the United States.
 https://commons.wikimedia.org/wiki/File:CC_The_Kid_1921.jpg
 The static release serves film details as text and does not distribute the scan.
+
+The expanded catalog includes Wikidata structured facts and original directed
+recommendations. Community edges are aggregate co-rating statistics derived
+from MovieTweetings by Simon Dooms, Toon De Pessemier and Luc Martens (2013).
+Shared-rater counts and shrunk, mean-centered cosine scores describe pairs.
+The source release is 44c525d0c766944910686c60697203cda39305d6.
+The accompanying MIT notice is in movietweetings.txt.
+https://github.com/sidooms/MovieTweetings/tree/44c525d0c766944910686c60697203cda39305d6
+Poster references link to the Commons file pages for their individual credits.

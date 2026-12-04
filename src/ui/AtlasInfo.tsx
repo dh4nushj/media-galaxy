@@ -15,7 +15,8 @@ export function AtlasInfo({ graph, onClose }: { graph: Graph; onClose: () => voi
   const environment = useEnvironment()
   const music = graph.medium === 'music'
   const localMusic = graph.source === 'apple-private'
-  const community = graph.source === 'local-cinema'
+  const publicMusic = graph.source === 'curated-music'
+  const community = graph.source === 'local-cinema' || graph.source === 'expanded-cinema'
   const archive = graph.source === 'magnatagatune'
   const curated = graph.provenance?.mode === 'curated'
   const count = graph.nodes.reduce((total, node) => total + node.edges.length, 0)
@@ -62,12 +63,13 @@ export function AtlasInfo({ graph, onClose }: { graph: Graph; onClose: () => voi
     {community && <p>Community links reflect how MovieTweetings users who saw both titles rated them relative to their own averages.</p>}
     <h3>Sources and credits</h3>
     <p>{archive ? 'MagnaTagATune by Edith Law, Olivier Gillet and collaborators, with music by Magnatune artists. Adapted under CC BY-NC-SA 3.0.'
+      : publicMusic ? 'Recording credits from MusicBrainz, with original Media Galaxy editorial recommendations.'
       : localMusic ? 'Your private Apple library. Playback uses Apple Music when you open a preview.'
       : community ? 'Film metadata from Wikidata (CC0). MovieTweetings by Simon Dooms, Toon De Pessemier and Luc Martens (MIT).'
       : graph.source === 'curated-cinema' ? 'Film metadata from Wikidata (CC0), with original Media Galaxy editorial curation.'
       : 'Media Galaxy synthetic fixture.'}</p>
-    {(archive || graph.medium === 'movies' && graph.source !== 'synthetic') &&
-      <a href={import.meta.env.BASE_URL + 'licenses/' + (archive ? 'magnatagatune.txt' : 'cinema.txt')}
-        target="_blank" rel="noreferrer">{archive ? 'MagnaTagATune' : 'Curated cinema'} credits and license</a>}
+    {(archive || publicMusic || graph.medium === 'movies' && graph.source !== 'synthetic') &&
+      <a href={import.meta.env.BASE_URL + 'licenses/' + (archive ? 'magnatagatune.txt' : publicMusic ? 'recordings.txt' : 'cinema.txt')}
+        target="_blank" rel="noreferrer">{archive ? 'MagnaTagATune' : publicMusic ? 'Curated recordings' : 'Curated cinema'} credits and license</a>}
   </dialog>
 }

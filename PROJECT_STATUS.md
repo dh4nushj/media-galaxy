@@ -2,7 +2,15 @@
 
 Updated 2026-12-03. The cinema layout landed in `ca6a15b`, following `902d693`. Invisible search landed in `7edde9a`. Private movie curation was completed in `7c85f83`. Older pending-batch entries in [the progress log](docs/PROGRESS.md) are historical.
 
-## Production release decision
+## Expanded production catalogs, 2026-12-04
+
+The default static atlas loads 1,307 recordings with 5,993 directed recommendations and 4,000 film and TV works with 12,002 directed connections. All positions, group assignments, stellar sizes, edge weights, ranks and original explanations were preserved. Cinema includes 8,884 editorial judgments and aggregate MovieTweetings evidence. The managed library and its private receipts remain outside this release.
+
+MusicBrainz supplies 1,304 recording credits and 1,202 independently supported album names. Three stars use numbered labels and 105 album fields are empty. The export contains public recording IDs and excludes account fields, playlists, import identifiers and curation receipts. Cinema references Commons file pages for poster credits. See the README and bundled notices for noncommercial tag licensing and other attribution.
+
+The static build and managed atlas showed the same search results and recommendation previews for *One More Time* → *Around the World* and *Mulholland Drive* → *Persona*. All four 1440 × 900 reduced-motion WebGL canvas captures matched byte for byte. The production graphs passed runtime validation and comparison with every directed edge and saved position in the managed graphs. Both original private file hashes matched. Public screenshots appear in the README.
+
+## Original demo release decision
 
 The audited release tree is ready for a personal, noncommercial static deployment. The feature baseline is `1c11411`. Publish a fresh snapshot of the release commit. The local development repository's ancestry contains a catalog-specific poster lookup list and a personal commit-author email. The original history remains local. Deployment awaits owner approval.
 

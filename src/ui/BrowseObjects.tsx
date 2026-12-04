@@ -104,7 +104,7 @@ export function BrowseObjects({
         </div>
       ) : (
         <div className="browse-options">
-          {(graph.medium === 'music' || (graph.source === 'curated-cinema' || graph.source === 'local-cinema')) && (
+          {(graph.medium === 'music' || (graph.source === 'curated-cinema' || graph.source === 'local-cinema' || graph.source === 'expanded-cinema')) && (
             <label className="letter-jump">
               Browse by{' '}
               <select

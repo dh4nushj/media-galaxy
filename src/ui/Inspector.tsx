@@ -159,6 +159,9 @@ export function Inspector({
             target="_blank" rel="noreferrer" title={node.film.posterCredit + ' · Public domain · Wikimedia Commons'}>
             <img className="film-poster" width="72" height="108" src={'data:image/jpeg;base64,' + node.film.thumbnail}
               alt={node.title + ' poster and artwork credits'} /></a>}
+          {graph.source === 'expanded-cinema' && node.film.commonsFile &&
+            <a href={'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(node.film.commonsFile)}
+              target="_blank" rel="noreferrer">Poster and source credits on Wikimedia Commons ↗</a>}
           {node.film.poster && node.id === 'film-Q374172' &&
             <a href="https://commons.wikimedia.org/wiki/File:CC_The_Kid_1921.jpg"
               target="_blank" rel="noreferrer">1921 publicity poster on Wikimedia Commons ↗</a>}
@@ -196,9 +199,9 @@ export function Inspector({
         </div>
         {graph.provenance?.mode === 'curated' ? (
           <>
-            {(graph.source !== 'local-cinema' || anchor.curated) &&
+            {((graph.source !== 'local-cinema' && graph.source !== 'expanded-cinema') || anchor.curated) &&
               <Recommendations key={anchor.id} node={anchor} index={index} onPick={onPick} />}
-            {graph.source === 'local-cinema' && <section className="curation" aria-label="Community rating similarity">
+            {(graph.source === 'local-cinema' || graph.source === 'expanded-cinema') && <section className="curation" aria-label="Community rating similarity">
               <p className="curation-credit">Community rating similarity</p>
               {anchor.edges.some(e => e.kind === 'community') ? <ol>{anchor.edges.filter(e => e.kind === 'community').map(e =>
                 <li key={e.to}><button onClick={event => onPick(e.to, event.detail > 1)}>{index.get(e.to)?.title}

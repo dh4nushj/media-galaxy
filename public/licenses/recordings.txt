@@ -1,0 +1,11 @@
+Media Galaxy curated music
+Recording titles, artist credits, independently matched release names and
+available years are sourced from MusicBrainz core data (CC0). Credits can use
+different punctuation, versions or artist billing from storefront listings.
+MusicBrainz community tags and their normalized tag lists are distributed under
+CC BY-NC-SA 3.0 with attribution to MusicBrainz contributors. This site is
+noncommercial. Media Galaxy retains the original directed editorial judgments,
+ranks and graph layout. A star's size and position are visual properties.
+https://musicbrainz.org/doc/About/Data_License
+https://musicbrainz.org/doc/Canonical_MusicBrainz_data
+https://creativecommons.org/licenses/by-nc-sa/3.0/

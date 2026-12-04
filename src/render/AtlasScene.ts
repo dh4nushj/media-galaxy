@@ -91,11 +91,11 @@ export class AtlasScene {
         (a, b) =>
           displayImportance(graph.nodes[b]) - displayImportance(graph.nodes[a]),
       )
-    const luminous = graph.medium === 'music' || (graph.source === 'curated-cinema' || graph.source === 'local-cinema')
+    const luminous = graph.medium === 'music' || (graph.source === 'curated-cinema' || graph.source === 'local-cinema' || graph.source === 'expanded-cinema')
     this.luminous = luminous
-    const cinema = graph.source === 'local-cinema' || graph.source === 'curated-cinema'
+    const cinema = graph.source === 'local-cinema' || graph.source === 'expanded-cinema' || graph.source === 'curated-cinema'
     this.sizes = graph.nodes.map(n => {
-      const size = stellarDiameter(n.id, n.popularity, luminous)
+      const size = n.diameter ?? stellarDiameter(n.id, n.popularity, luminous)
       if (!cinema) return size
       // Reserve a few bright landmarks at the much wider cinema overview.
       const giant = THREE.MathUtils.smoothstep(size, 7.3, 9.18)
@@ -556,7 +556,7 @@ export class AtlasScene {
   private viewChanged = () => {
     // On expensive large-film orbits, scale only the WebGL backing buffer.
     // CSS-space optics, picking and HTML labels retain their full resolution.
-    if (this.graph.source === 'local-cinema' && this.graph.nodes.length >= 2000) {
+    if ((this.graph.source === 'local-cinema' || this.graph.source === 'expanded-cinema') && this.graph.nodes.length >= 2000) {
       const now = performance.now()
       const elapsed = now - this.lastViewChange
       this.lastViewChange = now

@@ -47,7 +47,7 @@ export function Explorer({
   const index = useMemo(() => indexNodes(graph), [graph])
   const search = useMemo(() => new SearchIndex(graph.nodes), [graph])
   const groups = useMemo(
-    () => new Constellations(graph.medium === 'music' || (graph.source === 'curated-cinema' || graph.source === 'local-cinema') ? graph.nodes : []),
+    () => new Constellations(graph.medium === 'music' || (graph.source === 'curated-cinema' || graph.source === 'local-cinema' || graph.source === 'expanded-cinema') ? graph.nodes : []),
     [graph],
   )
   const [constellation, setConstellation] = useState<Constellation | null>(null)
@@ -324,7 +324,7 @@ export function Explorer({
               }}
             >
               <Play />
-              {(graph.source === 'curated-cinema' || graph.source === 'local-cinema') ? 'Film journey' : 'Journey'}
+              {(graph.source === 'curated-cinema' || graph.source === 'local-cinema' || graph.source === 'expanded-cinema') ? 'Film journey' : 'Journey'}
             </button>
           ) : (
             <>
