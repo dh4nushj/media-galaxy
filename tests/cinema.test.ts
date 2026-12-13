@@ -4,7 +4,7 @@ import { Constellations } from '../src/graph/constellations'
 import { validateGraph } from '../src/graph/schema'
 import { SearchIndex } from '../src/graph/search'
 
-const data = JSON.parse(readFileSync('public/data/movies-curated.json', 'utf8'))
+const data = JSON.parse(readFileSync('tests/movies-curated.json', 'utf8'))
 const graph = validateGraph(data, 'movies')
 const receipts = JSON.parse(readFileSync('data/cinema/manifest.json', 'utf8')) as {batch: string, sources: string[]}[]
 

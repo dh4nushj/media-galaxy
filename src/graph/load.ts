@@ -1,12 +1,12 @@
 import { validateGraph, type Medium } from './schema'
 
-export async function loadGraph(medium: Medium, signal: AbortSignal) {
+export async function loadGraph(medium: Medium, signal: AbortSignal, page = new URL(location.href)) {
   const fixture =
-    new URLSearchParams(location.search).get('catalog') === 'synthetic'
+    page.searchParams.get('catalog') === 'synthetic'
   const realMusic = medium === 'music' && !fixture
   const cinema = medium === 'movies' && !fixture
   const file = realMusic ? 'recordings' : cinema ? 'cinema' : medium
-  const response = await fetch(`${import.meta.env.BASE_URL}data/${file}.json`, {
+  const response = await fetch(new URL(`${import.meta.env.BASE_URL}data/${file}.json`, page), {
     signal,
   })
   if (!response.ok)

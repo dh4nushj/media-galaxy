@@ -1,9 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Crosshair, Minus, Plus, Compass, Eclipse, Shuffle, Maximize, Minimize, Ellipsis } from 'lucide-react'
+import { CurrentGlass } from './glass'
+import { watchOverlays } from './overlays'
+import { StellarPalette, SetStellarPalette } from './visualPreviewContext'
+import { publicSession } from './mediaLinks'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Crosshair, Minus, Plus, Compass, Eclipse, Shuffle, Maximize, Minimize, Scan, Ellipsis } from 'lucide-react'
 import { useEnvironment } from './EnvironmentSettings'
 import { displayImportance, type Graph } from '../graph/schema'
+import { openingVisuals } from './visualDefaults'
 import type { AtlasScene } from '../render/AtlasScene'
 
+const compactTools = '(max-width: 480px), (max-height: 500px) and (max-width: 920px)'
 let entered = false
 
 interface Props {
@@ -13,6 +19,7 @@ interface Props {
   route: readonly string[]
   members: readonly string[]
   onEmpty: () => void
+  flightKeys: boolean
   focus: readonly string[]
   onPick: (id: string, promote?: boolean) => void
   dockAction?: ReactNode
@@ -27,6 +34,7 @@ export function Viewport({
   preview,
   route,
   focus,
+  flightKeys,
   members,
   onEmpty,
   onPick,
@@ -40,11 +48,17 @@ export function Viewport({
     scene = useRef<AtlasScene | null>(null),
     callback = useRef({ onPick, onEmpty, onDiscover })
   const [mode, setMode] = useState<'loading' | '3D' | '2D'>('loading')
+  const glass = useContext(CurrentGlass)
+  useEffect(() => {
+    if (mode === '3D' && host.current && scene.current) return watchOverlays(host.current,scene.current,glass)
+  }, [mode,glass])
   const [landmark, setLandmark] = useState(() => {
     try { return localStorage.getItem('media-galaxy:landmark') !== 'off' }
     catch { return true }
   })
   const {quality, ambient, setAvailable} = useEnvironment()
+  const palette = useContext(StellarPalette)
+  const setPalette = useContext(SetStellarPalette)
   const qualityRef = useRef(quality)
   useEffect(() => { qualityRef.current = quality; scene.current?.setQuality(quality) }, [quality])
   useEffect(() => {
@@ -61,7 +75,8 @@ export function Viewport({
   useEffect(() => {
     callback.current = { onPick, onEmpty, onDiscover }
   }, [onPick, onEmpty, onDiscover])
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const bridge = publicSession() ? host.current?.closest('.universe')?.querySelector<HTMLElement>('.canvas-bridge') : null
     let alive = true
     const fallback = () => {
       if (alive) {
@@ -70,9 +85,11 @@ export function Viewport({
         setMode('2D')
       }
     }
-    import('../render/AtlasScene')
-      .then(({ AtlasScene }) => {
+    Promise.all([import('../render/AtlasScene'),openingVisuals(graph.medium)])
+      .then(([{ AtlasScene }, opening]) => {
         if (!alive || !host.current) return
+        const config = opening.config
+        setPalette(config.palette)
         scene.current = new AtlasScene(
           host.current,
           graph,
@@ -84,20 +101,25 @@ export function Viewport({
           landmarkPreference.current,
           () => callback.current.onDiscover(),
           qualityRef.current,
+          config,
+          opening.viewSeed,
+          publicSession() && graph.provenance?.mode === 'curated',
+          opening.landmarks,
         )
         setMode('3D')
       })
       .catch(fallback)
     return () => {
       alive = false
-      scene.current?.dispose()
+      setPalette(undefined)
+      scene.current?.dispose(bridge)
       scene.current = null
     }
-  }, [graph])
-  useEffect(() => {
+  }, [graph,setPalette])
+  useLayoutEffect(() => {
     scene.current?.show(id, route, members, preview)
   }, [id, route, members, mode, preview])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (scene.current && !entered) {
       entered = true
       if (!focus.length) scene.current.enter()
@@ -122,11 +144,11 @@ export function Viewport({
       : (node?.edges.map((e) => [node.id, e.to]) ?? [])
   const memberSet = useMemo(() => new Set(members), [members])
   const center = focus.length === 1 ? map.get(focus[0])?.position : undefined
-  const [compact, setCompact] = useState(() => matchMedia('(max-width: 440px)').matches)
+  const [compact, setCompact] = useState(() => matchMedia(compactTools).matches)
   const [fullscreen, setFullscreen] = useState(!!document.fullscreenElement)
   const [fullscreenError, setFullscreenError] = useState(false)
   useEffect(() => {
-    const media = matchMedia('(max-width: 440px)')
+    const media = matchMedia(compactTools)
     const resize = () => setCompact(media.matches)
     const sync = () => { setFullscreen(!!document.fullscreenElement); setFullscreenError(false) }
     media.addEventListener('change', resize)
@@ -144,12 +166,17 @@ export function Viewport({
     }
   }, [])
   const secondary = <>
-    {mode === '3D' && <button data-tip={landmark ? 'Hide black hole' : 'Show black hole'} aria-label="Black hole" aria-pressed={landmark}
+    {mode !== '2D' && <button data-tip={landmark ? 'Hide black hole' : 'Show black hole'} aria-label="Black hole" aria-pressed={landmark}
       onClick={() => {
         setLandmark(!landmark)
         try { localStorage.setItem('media-galaxy:landmark', landmark ? 'off' : 'on') }
         catch { /* The in-memory preference still applies. */ }
       }}><Eclipse /></button>}
+    {mode!=='2D' && <button aria-label="Fit entire galaxy" onClick={()=>{
+      onManual()
+      scene.current?.fitGalaxy()
+      document.getElementById('secondary-tools')?.hidePopover()
+    }}><Scan /></button>}
     <button aria-label="Reset view" onClick={onReset}><Crosshair /></button>
     {document.fullscreenEnabled && <button aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
       onClick={async () => {
@@ -161,7 +188,10 @@ export function Viewport({
   </>
   return (
     <>
-      <section onWheelCapture={onManual} onPointerDownCapture={onManual} className="viewport" aria-label="Galaxy map" data-mode={mode}>
+      <section onKeyDown={e=>{
+        if (flightKeys && !e.altKey && !e.ctrlKey && !e.metaKey && e.target instanceof HTMLCanvasElement &&
+          scene.current?.pressFlightKey(e.key,e.shiftKey)) { e.preventDefault(); onManual() }
+      }} onKeyUp={e=>scene.current?.releaseFlightKey(e.key)} onWheelCapture={onManual} onPointerDownCapture={onManual} className="viewport" aria-label="Galaxy map" data-mode={mode}>
         <div className="canvas-host" ref={host} />
         {mode === '2D' && (
           <>
@@ -197,7 +227,7 @@ export function Viewport({
                       e.stopPropagation()
                       onPick(n.id, e.detail > 1)
                     }}
-                    fill={graph.groups[n.group].color}
+                    fill={palette?.[n.group] ?? graph.groups[n.group].color}
                   >
                     {preview === n.id && <circle cx={n.position[0]} cy={-n.position[1]} r={2.5} fill="none" stroke="#fff2ce" strokeWidth=".3" />}
                     <circle
@@ -221,31 +251,36 @@ export function Viewport({
       </section>
       {fullscreenError && <div className="route" role="status">Fullscreen is unavailable. <button onClick={() => setFullscreenError(false)}>Dismiss</button></div>}
       <div className="dock" role="group" aria-label="Map tools">
-        {dockAction}
-        <button
-          aria-label="Browse objects"
-          onClick={onBrowse}
-        >
-          <Compass />
-        </button>
-        <button aria-label="Discover a random star" onClick={onDiscover}><Shuffle /></button>
-        <i aria-hidden="true" />
-        <button
-          aria-label="Zoom out"
-          onClick={() => magnify(1.22)}
-        >
-          <Minus />
-        </button>
-        <button
-          aria-label="Zoom in"
-          onClick={() => magnify(0.82)}
-        >
-          <Plus />
-        </button>
-        {compact ? <>
-          <button aria-label="More map tools" popoverTarget="secondary-tools"><Ellipsis /></button>
-          <div id="secondary-tools" className="secondary-tools" popover="auto">{secondary}</div>
-        </> : secondary}
+        <div className="discovery-tools">
+          {dockAction}
+          <button
+            aria-label="Browse objects"
+            onClick={onBrowse}
+          >
+            <Compass /><span>Browse</span>
+          </button>
+          <button className="discover-control" aria-label="Discover a random star" onClick={onDiscover}><Shuffle /><span>Discover</span></button>
+        </div>
+        <div className="zoom-tools">
+          <button
+            aria-label="Zoom out"
+            onClick={() => magnify(1.22)}
+          >
+            <Minus />
+          </button>
+          <button
+            aria-label="Zoom in"
+            onClick={() => magnify(0.82)}
+          >
+            <Plus />
+          </button>
+        </div>
+        <div className="map-tools">
+          {compact ? <>
+            <button aria-label="More map tools" popoverTarget="secondary-tools"><Ellipsis /></button>
+            <div id="secondary-tools" className="secondary-tools" popover="auto">{secondary}</div>
+          </> : secondary}
+        </div>
       </div>
     </>
   )

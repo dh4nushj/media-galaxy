@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { GalacticBand } from './GalacticBand'
 import artwork from './environment.png'
 
 export type Quality = 'minimal' | 'balanced' | 'cinematic'
@@ -129,9 +130,11 @@ function release(group: THREE.Object3D) {
 }
 
 export class Environment extends THREE.Group {
+  constructor(private manager?: THREE.LoadingManager) { super() }
   readonly seconds = {value: 0}
   readonly twinkle = {value: 0}
   quality: Quality = 'minimal'
+  private band?: GalacticBand
   private patterns?: THREE.LineSegments
   private deep?: THREE.Group
   private atlas?: THREE.Texture
@@ -145,11 +148,16 @@ export class Environment extends THREE.Group {
   private direction = new THREE.Vector3()
   private lastTick = 0
   private elapsed = 0
+  setBandBrightness(value: number) {
+    if (this.band) this.band.material.uniforms.exposure.value = (this.quality === 'cinematic' ? 1 : .72) * value
+  }
   setQuality(value: Quality, compact: boolean, refresh: () => void) {
     if (this.quality === value) return
     this.quality = value
     this.twinkle.value = value === 'minimal' ? 0 : 1
     if (value !== 'minimal' && !this.patterns) {
+      this.band = new GalacticBand(() => { if (this.band) refresh() },this.manager)
+      this.add(this.band)
       this.patterns = constellationLines(this.seconds)
       this.meteor = new THREE.Mesh(new THREE.PlaneGeometry(1,1), material(
         'varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -161,11 +169,13 @@ export class Environment extends THREE.Group {
       this.meteor.renderOrder = -4
       this.add(this.patterns, this.meteor)
     } else if (value === 'minimal' && this.patterns && this.meteor) {
+      this.band?.dispose(); this.band = undefined
       release(this.patterns); release(this.meteor)
       this.patterns = undefined; this.meteor = undefined
     }
+    if (this.band) this.band.material.uniforms.exposure.value = value === 'cinematic' ? 1.0 : .72
     if (value === 'cinematic' && !this.deep) {
-      this.atlas = new THREE.TextureLoader().load(artwork, loaded => { if (this.atlas === loaded) refresh() })
+      this.atlas = new THREE.TextureLoader(this.manager).load(artwork, loaded => { if (this.atlas === loaded) refresh() })
       this.deep = new THREE.Group().add(landmarks(this.seconds, this.atlas), dust(this.seconds, compact))
       this.add(this.deep)
     } else if (value !== 'cinematic' && this.deep) {

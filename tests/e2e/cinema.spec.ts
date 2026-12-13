@@ -54,6 +54,7 @@ test.describe('Touch cinema', () => {
     await page.getByRole('button', { name: 'Close selection' }).tap()
     await page.getByRole('button', { name: 'Browse objects' }).tap()
     await page.getByRole('button', { name: /Blue Velvet David Lynch/ }).tap()
+    await page.getByRole('button', { name: 'Expand details' }).tap()
     await page.locator('.curation li button').first().tap()
     await expect(page.locator('.recommendation-preview')).toBeVisible()
     await page.getByRole('button', { name: 'Explore this film' }).tap()

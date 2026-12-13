@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { factoryVisuals } from '../../src/render/visualConfig'
 import music from '../../public/data/music.json' with { type: 'json' }
 
 test('load failure, retry and empty catalog', async ({ page }) => {
@@ -104,6 +105,8 @@ test('switching catalogs during a load keeps the newest selection', async ({
 
 test('picks luminous centers, including a small neighbor inside a giant glow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // The screen-space offsets below describe this specific synthetic camera and optics.
+  await page.route('**/visual-defaults.json', r => r.fulfill({json: factoryVisuals}))
   const radians = Math.PI / 180
   const direction = [
     Math.sin(67 * radians) * Math.sin(-112 * radians),
@@ -177,7 +180,7 @@ test('full-viewport canvas picking, real neighbors, camera controls and history'
     external: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('request', (r) => {
-    if (new URL(r.url()).origin !== 'http://127.0.0.1:4173')
+    if (new URL(r.url()).origin !== 'http://127.0.0.1:4273')
       external.push(r.url())
   })
   await page.goto('/?catalog=synthetic')
@@ -194,7 +197,7 @@ test('full-viewport canvas picking, real neighbors, camera controls and history'
   await page.mouse.click(viewport.width / 2, viewport.height / 2)
   await expect(page.locator('.inspector h2')).toHaveText('Solar Drift')
   expect(await page.locator('.related li').count()).toBe(5)
-  await page.getByRole('button', { name: /Afterglow/ }).click()
+  await page.locator('.inspector').getByRole('button', { name: /Afterglow/ }).click()
   await expect(page.locator('.inspector h2')).toHaveText('Afterglow')
   await page.getByRole('button', { name: 'Explore this song' }).click()
   await page.getByRole('button', { name: 'Zoom in' }).click()
@@ -287,6 +290,7 @@ test.describe('Touch input', () => {
     const sheet = await page.locator('.inspector').boundingBox(),
       tools = await page.locator('.dock').boundingBox()
     expect(sheet!.y + sheet!.height).toBeLessThan(tools!.y)
+    await page.getByRole('button', { name: 'Expand details' }).tap()
     await page.locator('.related li button').first().tap()
     const previewTitle = await page.locator('.inspector h2').textContent()
     await page.getByRole('button', { name: 'Explore this song' }).tap()
@@ -472,3 +476,22 @@ for (const touch of [false, true]) {
     })
   })
 }
+
+test('floating titles and creators select stars while a label drag stays an orbit', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/?catalog=synthetic')
+  const label=page.locator('.star-label.major:visible').first()
+  await expect(label).toBeVisible()
+  const box=(await label.boundingBox())!
+  await page.mouse.move(box.x+5,box.y+5)
+  await page.mouse.down()
+  await page.mouse.move(box.x+50,box.y+35,{steps:6})
+  await page.mouse.up()
+  await expect(page.locator('.inspector')).toHaveCount(0)
+  await page.getByRole('button',{name:'Reset view'}).click()
+  const creator=label.locator('small')
+  await expect(creator).toBeVisible()
+  const id=await label.getAttribute('data-node')
+  await creator.click()
+  await expect(page.locator('.inspector h2')).toHaveText(music.nodes.find(n=>n.id===id)!.title)
+})

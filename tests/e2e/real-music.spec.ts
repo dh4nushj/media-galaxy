@@ -22,7 +22,7 @@ test('licensed music loads locally and supports curated traversal and a weighted
   await expect(page.locator('.curation-credit').first()).toContainText(
     'AI-curated recommendations',
   )
-  await page.getByRole('button', { name: /Around the World/ }).click()
+  await page.locator('.inspector').getByRole('button', { name: /Around the World/ }).click()
   await expect(page.locator('.inspector h2')).toHaveText(
     'Around the World',
   )
@@ -79,6 +79,7 @@ test.describe('Mobile curated music', () => {
     await first.tap()
     const title = await page.locator('.inspector h2').innerText()
     expect(text).toContain(title)
+    await page.getByRole('button', {name: 'Expand details'}).tap()
     await expect(page.locator('.curation-credit').first()).toContainText(
       'AI-curated recommendations',
     )

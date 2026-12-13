@@ -1,4 +1,4 @@
-import type { AtlasNode } from './schema'
+import type { AtlasNode, Graph } from './schema'
 
 const sequelNumbers: Record<string, string> = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6' }
 const normalize = (s: string) =>
@@ -45,7 +45,27 @@ export class SearchIndex {
   private titles: { key: string; id: string; popularity: number }[] = []
   private literal = new Map<string, (Hit & { credit: string })[]>()
   private wordPrefixes = new Map<string, { id: string; words: string[] }[]>()
-  constructor(nodes: readonly AtlasNode[]) {
+  private pending: Generator<void>
+  constructor(nodes: readonly AtlasNode[], deferred = false) {
+    this.pending = this.build(nodes)
+    if (!deferred) this.finish()
+  }
+  private finish() {
+    while (!this.pending.next().done) { /* Complete before querying. */ }
+  }
+  warm() {
+    let timer = 0
+    const slice = () => {
+      const until = performance.now() + 4
+      do {
+        if (this.pending.next().done) return
+      } while (performance.now() < until)
+      timer = window.setTimeout(slice, 0)
+    }
+    slice()
+    return () => clearTimeout(timer)
+  }
+  private *build(nodes: readonly AtlasNode[]) {
     for (const n of nodes) {
       const insert = (text: string, priority: number) => {
         let at = this.root
@@ -101,6 +121,7 @@ export class SearchIndex {
       }
       insert(n.creator, 8)
       for (const word of normalize(n.creator).split(' ')) insert(word, 3)
+      yield
     }
     this.titles.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
   }
@@ -125,6 +146,7 @@ export class SearchIndex {
   }
 
   candidates(input: string): string[] {
+    this.finish()
     const q = Array.from(searchKey(input).slice(0, 80))
     const scores = new Map<string, number>()
     const raw = input.trim().normalize('NFC').toLowerCase()
@@ -212,4 +234,14 @@ export class SearchIndex {
   match(input: string): string | null {
     return this.candidates(input)[0] ?? null
   }
+}
+
+const indexes = new WeakMap<Graph, SearchIndex>()
+export function searchFor(graph: Graph) {
+  let index = indexes.get(graph)
+  if (!index) {
+    index = new SearchIndex(graph.nodes,true)
+    indexes.set(graph,index)
+  }
+  return index
 }

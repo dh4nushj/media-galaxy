@@ -1,6 +1,8 @@
+import { StellarPalette } from './visualPreviewContext'
+import { InspectorSheetControls, type SheetState } from './InspectorSheetControls'
 import { mediaUrl, shareable } from './mediaLinks'
 import { Link, ChevronRight, Crosshair, Route, X } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { AtlasNode, Category, Graph } from '../graph/schema'
 import type { Constellation, GroupKind } from '../graph/constellations'
 import type { CSSProperties, ReactNode } from 'react'
@@ -19,12 +21,14 @@ function CopyLink({ url }: { url: URL }) {
 }
 
 function Recommendations({
-  node, index, onPick,
+  node, index, groups, onPick,
 }: {
+  groups: Graph['groups']
   node: AtlasNode
   index: Map<string, AtlasNode>
   onPick: (id: string, promote?: boolean) => void
 }) {
+  const palette = useContext(StellarPalette)
   const hasAtmosphere = node.edges.some(edge =>
     edge.judgments?.some(j => j.category === 'atmosphere'),
   )
@@ -53,6 +57,8 @@ function Recommendations({
               {rows.map(({ target, author }) => (
                 <li key={target.id}>
                   <button onClick={e => onPick(target.id, e.detail > 1)}>
+                    <i className="stellar-key" aria-hidden="true"
+                      style={{ '--tint': palette?.[target.group] ?? groups[target.group].color } as CSSProperties} />
                     <span>{target.title}<small>{target.creator}</small></span><ChevronRight aria-hidden="true" />
                   </button>
                   {hasPersonal && <small className="edition">{author === 'user' ? 'Added by you' : 'AI-curated'}</small>}
@@ -99,20 +105,39 @@ export function Inspector({
 }) {
   const node = inspected ?? anchor
   const edge = inspected && anchor.edges.find(e => e.to === inspected.id)
+  const palette = useContext(StellarPalette)
   const group = graph.groups[node.group]
+  const [sheet, setSheet] = useState<SheetState>('collapsed')
+  const bodyId = useId()
   const panel = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => { panel.current?.scrollTo(0, 0) }, [node.id])
+  useLayoutEffect(() => { panel.current?.scrollTo(0, 0) }, [node.id, sheet])
+  const objectActions = (
+    <div className="actions">
+      <button onClick={onFocus}>
+        <Crosshair />
+        {inspected ? 'Focus original' : 'Focus'}
+      </button>
+      <button onClick={onPath}>
+        <Route />
+        {inspected ? 'Path from original' : 'Find a Path'}
+      </button>
+      {!inspected && shareable(graph) && <CopyLink key={node.id} url={mediaUrl(graph.medium, node.id)} />}
+      {editAction}
+    </div>
+  )
   return (
     <aside
-      className="inspector"
+      className="inspector" data-sheet={sheet}
       aria-label="Selected object"
-      style={{ '--tint': group.color } as CSSProperties}
+      style={{ '--tint': palette?.[node.group] ?? group.color } as CSSProperties}
     >
       <div className="inspector-bar">
-        <div className="eyeline"><i />{group.name}</div>
+        <div className="eyeline"><i />{[group.name, node.year].filter(Boolean).join(' · ')}</div>
+        <InspectorSheetControls state={sheet} onChange={setSheet} bodyId={bodyId}
+          context={[group.name, node.year].filter(Boolean).join(' · ')} />
         <button className="sheet-close" aria-label="Close selection" onClick={onClose}><X /></button>
       </div>
-      <div className="inspector-body" ref={panel}>
+      <div className="inspector-body" id={bodyId} ref={panel}>
         <header className="media-heading">
           <h2 aria-live="polite">{node.title}</h2>
           <p className="meta">
@@ -145,13 +170,17 @@ export function Inspector({
             {!node.film && node.year !== null && <span>{node.album && ' · '}{node.year}</span>}
           </p>}
         </header>
+        {!inspected && objectActions}
         {inspected && <section className="recommendation-preview">
           <p className="preview-origin">Recommendation from <button onClick={() => onPick(anchor.id)}>{anchor.title}</button></p>
+          <div className="actions preview-actions">
+            <button className="promote" onClick={onExplore}>Explore this {graph.medium === 'music' ? 'song' : node.film ? 'film' : 'movie'}</button>
+            {shareable(graph) && <CopyLink key={node.id} url={mediaUrl(graph.medium, node.id)} />}
+          </div>
           {edge?.judgments?.map(j => <p key={j.category}><strong>{j.category === 'atmosphere' ? 'Similar atmosphere' : node.film ? 'Cinematic discovery' : 'Musical discovery'}</strong>{j.explanation}</p>)}
           {edge && !edge.judgments?.length && !edge.kind && <p>Similarity · {Math.round(edge.weight * 100)}%</p>}
           {edge?.kind === 'community' ? <p>Community rating similarity · {edge.shared} MovieTweetings users rated both films. Their ratings tended to move together relative to their own averages.</p> : edge?.source && <p>{edge.source}</p>}
           {edge?.votes !== undefined && <p>{edge.votes} of {edge.comparisons} listener comparisons favored this pair.</p>}
-          <button className="promote" onClick={onExplore}>Explore this {graph.medium === 'music' ? 'song' : node.film ? 'film' : 'movie'}</button>
         </section>}
         {recordingPlayer}
         {node.film && <section className="film-info" aria-label="Film details">
@@ -166,12 +195,12 @@ export function Inspector({
             <a href="https://commons.wikimedia.org/wiki/File:CC_The_Kid_1921.jpg"
               target="_blank" rel="noreferrer">1921 publicity poster on Wikimedia Commons ↗</a>}
           {node.film.originalTitle && node.film.originalTitle !== node.title && <p lang="und"><i>{node.film.originalTitle}</i></p>}
-          <p>{[node.film.format, node.year, node.film.runtime && node.film.runtime + ' min', node.film.rating && (node.film.ratingRegion ?? 'US') + ' ' + node.film.rating].filter(Boolean).join(' · ')}</p>
+          <p className="film-facts">{[node.film.format, node.year, node.film.runtime && node.film.runtime + ' min', node.film.rating && (node.film.ratingRegion ?? 'US') + ' ' + node.film.rating].filter(Boolean).join(' · ')}</p>
           <p>{[node.film.countries.join(', '), node.film.languages.join(', ')].filter(Boolean).join(' · ')}</p>
           {node.tags?.some(tag => tag !== group.name) && <p>{node.tags.filter(tag => tag !== group.name).join(' · ')}</p>}
           {node.film.description && <p className="synopsis">{node.film.description}</p>}
-          <a href={'https://www.wikidata.org/wiki/' + node.id.slice(5)} target="_blank" rel="noreferrer">Film information ↗</a>
-          {node.film.imdb && <> · <a href={'https://www.imdb.com/title/' + node.film.imdb + '/'} target="_blank" rel="noreferrer">IMDb ↗</a></>}
+          <span><a href={'https://www.wikidata.org/wiki/' + node.id.slice(5)} target="_blank" rel="noreferrer">Film information ↗</a>
+          {node.film.imdb && <> · <a href={'https://www.imdb.com/title/' + node.film.imdb + '/'} target="_blank" rel="noreferrer">IMDb ↗</a></>}</span>
         </section>}
         {node.placement && <p className="meta">{{
           albumCredit: 'Placed near recordings with the same album and artist credit.',
@@ -185,22 +214,22 @@ export function Inspector({
             {constellation.ids.length} {node.film ? 'titles' : 'recordings'}
           </p>
         )}
-        <div className="actions">
-          <button onClick={onFocus}>
-            <Crosshair />
-            Focus
-          </button>
-          <button onClick={onPath}>
-            <Route />
-            Find a Path
-          </button>
-          {shareable(graph) && <CopyLink key={node.id} url={mediaUrl(graph.medium, node.id)} />}
-          {editAction}
-        </div>
+        {graph.provenance?.mode === 'curated' && !routeActive && !constellation && (
+          <details className="related compact-connections">
+            <summary>All connected stars · {anchor.edges.length}</summary>
+            <ol>{anchor.edges.map(({to}) => <li key={to}>
+              <button onClick={event => onPick(to,event.detail > 1)}>
+                {index.get(to)?.title} <small>{index.get(to)?.creator}</small>
+              </button>
+            </li>)}</ol>
+          </details>
+        )}
+        {inspected && <p className="anchor-heading">Selected object · {anchor.title}</p>}
+        {inspected && objectActions}
         {graph.provenance?.mode === 'curated' ? (
           <>
             {((graph.source !== 'local-cinema' && graph.source !== 'expanded-cinema') || anchor.curated) &&
-              <Recommendations key={anchor.id} node={anchor} index={index} onPick={onPick} />}
+              <Recommendations key={anchor.id} node={anchor} index={index} groups={graph.groups} onPick={onPick} />}
             {(graph.source === 'local-cinema' || graph.source === 'expanded-cinema') && <section className="curation" aria-label="Community rating similarity">
               <p className="curation-credit">Community rating similarity</p>
               {anchor.edges.some(e => e.kind === 'community') ? <ol>{anchor.edges.filter(e => e.kind === 'community').map(e =>
@@ -214,21 +243,16 @@ export function Inspector({
             <summary>
               {graph.source === 'magnatagatune'
                 ? 'Listener comparisons'
-                : graph.source === 'apple-private'
-                  ? 'Supported connections'
                   : 'Closest connections'}{' '}
               · {anchor.edges.length}
             </summary>
-            {graph.source === 'apple-private' && !anchor.edges.length && (
-              <p>No supported connections in this mode.</p>
-            )}
             <ul>
               {anchor.edges.map((e) => {
                 const n = index.get(e.to)!
                 return (
                   <li key={n.id}>
                     <button onClick={event => onPick(n.id, event.detail > 1)}>
-                      <i style={{ background: graph.groups[n.group].color }} />
+                      <i style={{ background: palette?.[n.group] ?? graph.groups[n.group].color }} />
                       {n.title}
                       <small
                         title={

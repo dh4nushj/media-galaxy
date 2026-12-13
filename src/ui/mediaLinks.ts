@@ -1,7 +1,7 @@
 import type { Graph, Medium } from '../graph/schema'
 
 export function publicSession() {
-  return new URLSearchParams(location.search).get('catalog') !== 'private'
+  return true
 }
 
 export function shareable(graph: Graph) {

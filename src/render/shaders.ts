@@ -1,4 +1,4 @@
-import { musicOptics, stellarSize } from './projection'
+import { musicOptics, resolutionFalloff, stellarSize } from './projection'
 
 // Both passes use the same radius in world units. The quad is tangent to the
 // viewing ray's cone around the sphere, including near the edges of the viewport.
@@ -35,8 +35,15 @@ const musicExtent = 3.5
 export const musicVertex = `
 attribute vec3 center;
 attribute vec3 tint;
-attribute float diameter, previous, emphasis;
+attribute float diameter, opticalDiameter, previous, emphasis;
 uniform float blend;
+uniform vec2 spikeRange;
+uniform float haloWidth;
+uniform float coreLift, nearGain;
+varying float prominence;
+varying float resolved;
+varying float coreGrowth;
+varying float extent;
 uniform vec2 viewport;
 varying vec2 local;
 varying vec3 hue;
@@ -44,16 +51,23 @@ varying float level;
 void main() {
   vec4 view = modelViewMatrix * vec4(center, 1.);
   float depth = -view.z;
+  prominence = smoothstep(spikeRange.x, spikeRange.y, opticalDiameter);
   level = mix(previous, emphasis, blend);
-  float nearScale = mix(.48, 1., smoothstep(1.5, 6., diameter));
-  float scale = mix(nearScale, ${musicOptics.overviewScale}, smoothstep(${musicOptics.nearDepth}., ${musicOptics.farDepth}., depth));
+  float nearScale = mix(.48, 1., smoothstep(1.5, 6., opticalDiameter));
+  float scale = mix(nearGain * nearScale, ${musicOptics.overviewScale}, smoothstep(${musicOptics.nearDepth}., ${musicOptics.farDepth}., depth));
   float limit = mix(${musicOptics.maxPixels}., ${musicOptics.selectedPixels}., clamp(level - 1., 0., 1.));
-  float pixels = min(limit, diameter * scale * projectionMatrix[1][1] * viewport.y / (2. * max(.08, depth)));
+  float projectionScale = scale * projectionMatrix[1][1] * viewport.y / (2. * max(.08, depth));
+  float projected = diameter * projectionScale;
+  float pixels = min(limit, projected + coreLift * exp(-projected / max(${resolutionFalloff.toFixed(1)}, coreLift)));
+  float opticalPixels = min(limit, opticalDiameter * projectionScale);
+  coreGrowth = pixels / max(.00001, opticalPixels);
+  extent = 1. + ${musicExtent - 1} * haloWidth / max(1., coreGrowth);
+  resolved = smoothstep(7., 48., pixels);
   gl_Position = projectionMatrix * view;
-  gl_Position.xy += position.xy * pixels * ${musicExtent} / viewport * gl_Position.w;
+  gl_Position.xy += position.xy * pixels * extent / viewport * gl_Position.w;
   if (depth <= .08) gl_Position = vec4(2., 2., 2., 1.);
   local = position.xy;
-  hue = tint;
+  hue = pow(tint / max(.001, max(tint.r, max(tint.g, tint.b))), vec3(1.45));
 }`
 export const bodyVertex = '#define EXTENT 1.20\n' + geometry
 export const haloVertex = '#define EXTENT 2.65\n' + geometry
@@ -103,20 +117,34 @@ void main() {
 // Continuous emission lobes share a world-space scale. Emission falls off
 // in display space so the outer halo fades smoothly into the background.
 export const musicFragment = `
+uniform float optics, haloWidth, haloPower, falloff;
+varying float prominence;
+varying float resolved;
+varying float coreGrowth;
+varying float extent;
 varying vec2 local;
 varying vec3 hue;
 varying float level;
 void main() {
   float r2 = dot(local, local);
   if (r2 >= 1.) discard;
-  float d2 = r2 * ${musicExtent * musicExtent};
+  float d2 = r2 * extent * extent;
   float r = sqrt(d2);
   float edge = max(.055, fwidth(r));
   float core = 1. - smoothstep(.94 - edge, 1. + edge, r);
-  vec3 color = pow(hue / max(.001, max(hue.r, max(hue.g, hue.b))), vec3(1.45));
+  vec3 color = hue;
   vec3 plasma = mix(vec3(1.), color, .14);
-  vec3 bloom = color * (.93 * exp2(-1.55 * d2) + .38 * exp2(-.62 * d2));
-  gl_FragColor = vec4(mix(bloom, plasma, core), 1.);
+  // Grow the photosphere while retaining the optical thickness of its halo.
+  float haloRadius = r + max(0., r-1.) * (coreGrowth/haloWidth-1.);
+  float haloSquared = haloRadius * haloRadius * falloff;
+  vec3 bloom = haloPower * color * (.93 * exp2(-1.55 * haloSquared) + .38 * exp2(-.62 * haloSquared));
+  // A soft photosphere and a narrow optical cross only on prominent stars.
+  float limb = smoothstep(.18, 1.02, r) * resolved;
+  plasma = mix(plasma, mix(plasma, color, .64) * .56, limb);
+  bloom *= mix(1., .70 * exp2(-.55*d2), resolved);
+  vec2 axis = abs(mat2(.94,-.342,.342,.94)*local);
+  float spike = exp2(-min(axis.x,axis.y)*92. - r*1.25) * prominence * optics * (1.-.38*resolved);
+  gl_FragColor = vec4(mix(bloom * (1.-.12*optics), plasma, core) + .60*spike, 1.);
   #include <colorspace_fragment>
   gl_FragColor.rgb *= min(1., level) * (1. - smoothstep(.48, 1., r2));
 }`

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('idle accretion flows inside its retained sky region', async ({ page }) => {
-  await page.goto('http://127.0.0.1:4174/?catalog=synthetic')
+  await page.goto('http://127.0.0.1:4274/?catalog=synthetic')
   const result = await page.evaluate(async () => {
     const modulePath = '/src/render/AtlasScene.ts'
     const { AtlasScene } = await import(modulePath)

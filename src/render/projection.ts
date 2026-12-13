@@ -35,3 +35,50 @@ export function wheelFactor(
 
 // At the overview distance, reserve space between thousands of cores.
 export const musicOptics = { maxPixels: 132, selectedPixels: 146, nearDepth: 36, farDepth: 150, overviewScale: 0.28 }
+
+// Lift the faint end toward the old median. The taper keeps the diameter
+// strictly increasing and approaches a 2.5% increase for giants.
+export function mediaDiameter(diameter: number, cinema: boolean, luminous: boolean) {
+  const floor = cinema ? 1.924 : luminous ? 1.48 : stellarSize.min
+  const median = cinema ? 3.84 : luminous ? 2.73 : 1.18
+  return diameter * 1.025 + (median - floor * 1.025) * Math.exp((floor - diameter) / median)
+}
+
+// Interpolate the photosphere through the faint, typical and bright populations.
+// The final knot rejoins the intrinsic diameter at slope one.
+const musicCores = [[2.73, 5.1], [3.57, 6.25], [5.2, 7.05], [6.95, 7.85], [9.45, 9.45]]
+const cinemaCores = [[3.84, 8.1], [5.13, 10.3], [7.8, 12.1], [12.74, 14.5], [27, 27.8], [44, 44]]
+
+export function coreDiameter(diameter: number, cinema: boolean, luminous: boolean) {
+  if (!luminous) {
+    const taper = Math.max(0, (2.8 - diameter) / (2.8 - 1.18))
+    return diameter + .55 * 1.18 * taper * taper
+  }
+  const knots = cinema ? cinemaCores : musicCores
+  for (let i = 1; i < knots.length; i++) {
+    const [end, high] = knots[i]
+    if (diameter <= end) {
+      const [start, low] = knots[i-1]
+      return low + (high - low) * (diameter - start) / (end - start)
+    }
+  }
+  return diameter
+}
+
+// CSS pixels. Below resolution, widen the photosphere gradually. A larger
+// resolved disc receives progressively less lift and keeps its perspective.
+export const coreResponse = {
+  music: { lift: 1.5, nearGain: .68 },
+  cinema: { lift: 4, nearGain: .88 },
+  standard: { lift: 0, nearGain: 1 },
+}
+export function viewportCoreLift(lift: number, width: number, height: number) {
+  // Keep a narrow cinema field from filling with overlapping optical discs.
+  const scale = lift === coreResponse.cinema.lift ? Math.min(1, Math.max(.58, Math.min(width, height) / 600)) : 1
+  return lift * scale
+}
+export const resolutionFalloff = 6
+export function resolvedDiameter(pixels: number, lift: number) {
+  // A strong user-selected lift must still preserve diameter ordering at a distance.
+  return pixels + lift * Math.exp(-pixels / Math.max(resolutionFalloff, lift))
+}

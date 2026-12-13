@@ -3,7 +3,7 @@ import { Check, ChevronLeft, ChevronRight, Download, Footprints, History, Pause,
 import { discover } from '../graph/discovery'
 import { indexNodes } from '../graph/queries'
 import { shortestPath } from '../graph/path'
-import { SearchIndex } from '../graph/search'
+import { searchFor } from '../graph/search'
 import type { Graph } from '../graph/schema'
 import { useTypeSearch } from './useTypeSearch'
 import { Viewport } from './Viewport'
@@ -45,7 +45,8 @@ export function Explorer({
   const [memory, setMemory] = useState(initial ?? empty)
   const { trail, cursor, selected } = memory
   const index = useMemo(() => indexNodes(graph), [graph])
-  const search = useMemo(() => new SearchIndex(graph.nodes), [graph])
+  const search = useMemo(() => searchFor(graph), [graph])
+  useEffect(() => search.warm(), [search])
   const groups = useMemo(
     () => new Constellations(graph.medium === 'music' || (graph.source === 'curated-cinema' || graph.source === 'local-cinema' || graph.source === 'expanded-cinema') ? graph.nodes : []),
     [graph],
@@ -65,6 +66,7 @@ export function Explorer({
   const node = current ? index.get(current) : undefined
   const inspected = !origin && preview && node?.edges.some(e => e.to === preview)
     ? index.get(preview) : undefined
+  const captionStops = route.length <= 3 ? route : [route[0], route[route.length - 1]]
   const visibleRoute = useMemo(
     () => (step === null ? route : route.slice(0, step + 1)),
     [route, step],
@@ -170,7 +172,7 @@ export function Explorer({
     if (i === route.length - 1) setPlaying(false)
   }
   useEffect(() => {
-    if (ambient || !playing || step === null || step >= route.length - 1) return
+    if (suspended || ambient || !playing || step === null || step >= route.length - 1) return
     const t = window.setTimeout(() => {
       const i = step + 1
       setStep(i)
@@ -179,7 +181,7 @@ export function Explorer({
       if (i === route.length - 1) setPlaying(false)
     }, 2600)
     return () => clearTimeout(t)
-  }, [ambient, playing, step, route, graph])
+  }, [suspended, ambient, playing, step, route, graph])
   const [linkError, setLinkError] = useState(false)
   useEffect(() => {
     if (!requested || !shareable(graph)) return
@@ -229,6 +231,7 @@ export function Explorer({
         route={visibleRoute}
         members={constellation?.ids ?? noRoute}
         focus={focus}
+        flightKeys={!ambient && !overlay && !query.visible && !query.choice}
         onManual={() => setPlaying(false)}
         onDiscover={() => {
           const recent = trail.slice(Math.max(0, cursor - 30), cursor + 1)
@@ -311,7 +314,7 @@ export function Explorer({
         <section className="route" aria-label="Graph route">
           <div className="route-caption" aria-live="polite"><Route aria-hidden="true" /><span>
             {step === null
-              ? `${index.get(route[0])?.title} → ${index.get(route.at(-1)!)?.title} · ${route.length - 1} links`
+              ? `${captionStops.map(id => index.get(id)?.title).join(' → ')} · ${route.length - 1} ${route.length === 2 ? 'link' : 'links'}`
               : `Stop ${step + 1} of ${route.length}`}
           </span></div>
           {step !== null && <progress className="journey-progress" aria-label="Journey progress"

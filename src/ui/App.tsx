@@ -1,26 +1,25 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { CurrentGlass, glassStyle, useGlass } from './glass'
+import { useSelectionLens } from './overlays'
+import capsuleNormal from './capsule-normal.png'
+import { useEffect, useRef, useState } from 'react'
+import { StellarPalette, SetStellarPalette } from './visualPreviewContext'
 import { Music2, Clapperboard, Info } from 'lucide-react'
-import { loadGraph } from '../graph/load'
-import { validateGraph, type Graph, type Medium } from '../graph/schema'
+import { publicCatalog } from './publicCatalog'
+import { type Graph, type Medium } from '../graph/schema'
 import { AmbientOverlay, EnvironmentSettings, initialQuality } from './EnvironmentSettings'
 import type { Quality } from '../render/Environment'
 import { AtlasInfo } from './AtlasInfo'
 import { Explorer, type Memory } from './Explorer'
 
-const ManagedLibrary = import.meta.env.DEV && import.meta.env.MODE === 'catalog'
-  ? lazy(() => import('./catalog/ManagedLibrary'))
-  : null
-
-const ManagedMovies = import.meta.env.DEV && import.meta.env.MODE === 'catalog'
-  ? lazy(() => import('./catalog/ManagedMovies'))
-  : null
-
 import { navigateMedia, readMediaLink, publicSession } from './mediaLinks'
 
 export default function App() {
+  const glass = useGlass()
   const [medium, setMedium] = useState<Medium>(() => readMediaLink().medium)
+  const switchRef = useSelectionLens(medium === 'movies',glass)
   const [requested, setRequested] = useState<ReturnType<typeof readMediaLink> | null>(readMediaLink)
   const [graph, setGraph] = useState<Graph | null>(null)
+  const [palette,setPalette] = useState<string[]>()
   const [quality, changeQuality] = useState(initialQuality)
   const [ambient, setAmbient] = useState(false)
   const [available, setAvailable] = useState(false)
@@ -29,39 +28,20 @@ export default function App() {
   const [about, setAbout] = useState(false)
   const [failed, setFailed] = useState(false)
   const [attempt, retry] = useState(0)
-  const privateMode =
-    medium === 'music' &&
-    new URLSearchParams(location.search).get('catalog') === 'private'
-  const localPreview =
-    import.meta.env.DEV &&
-    ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-  const managed = privateMode && localPreview && ManagedLibrary &&
-    !new URLSearchParams(location.search).has('file')
-  const movieManager = medium === 'movies' && localPreview && ManagedMovies &&
-    new URLSearchParams(location.search).get('catalog') === 'private'
-  const [privateFile, setPrivateFile] = useState<File | null>(null)
+  const switching = !!graph && publicSession() && graph.medium !== medium
   const memory = useRef<Partial<Record<Medium, Memory>>>({})
   useEffect(() => {
     const abort = new AbortController()
-    if (managed || movieManager || privateMode && (!localPreview || !privateFile)) return
-    const pending =
-      privateMode && privateFile
-        ? privateFile.text().then((text) => {
-            const data = validateGraph(JSON.parse(text), 'music')
-            if (data.source !== 'apple-private')
-              throw new Error('Expected a local catalog')
-            return data
-          })
-        : loadGraph(medium, abort.signal)
+    const pending = publicCatalog(medium, abort.signal)
     pending
       .then((g) => {
         if (!abort.signal.aborted) setGraph(g)
       })
       .catch(() => {
-        if (!abort.signal.aborted) setFailed(true)
+        if (!abort.signal.aborted) { setGraph(null); setFailed(true) }
       })
     return () => abort.abort()
-  }, [medium, attempt, privateMode, localPreview, privateFile, managed, movieManager])
+  }, [medium, attempt])
   useEffect(() => {
     function restore() {
       if (!publicSession()) return
@@ -69,7 +49,6 @@ export default function App() {
       setAbout(false)
       setAmbient(false)
       if (medium !== next.medium) {
-        setGraph(null)
         setFailed(false)
         setMedium(next.medium)
       }
@@ -85,31 +64,34 @@ export default function App() {
         changeQuality(value)
         try { localStorage.setItem('media-galaxy:environment',value) } catch { /* Session preference still applies. */ }
       }}}>
-    <main className={'universe' + (ambient && available ? ' is-ambient' : '')}>
+    <SetStellarPalette.Provider value={setPalette}>
+    <StellarPalette.Provider value={palette}>
+    <CurrentGlass.Provider value={glass}>
+    <main data-optical={glass.optical || undefined} style={glassStyle(glass)} data-light-glass={glass.panelOpacity < 75 || glass.panelTint !== '#102035' || undefined} data-refract={glass.refraction > 0 || undefined} className={'universe' + (ambient && available ? ' is-ambient' : '')}>
       {ambient && available && <AmbientOverlay exit={() => { setAmbient(false); infoButton.current?.focus() }} />}
+      <div className="canvas-bridge" aria-hidden="true" />
       <header className="brand">
-        <svg viewBox="0 0 44 44" aria-hidden="true">
-          <g
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.45"
-            transform="rotate(-35 22 22)"
-          >
-            <ellipse cx="22" cy="22" rx="19.3" ry="8" />
-            <ellipse
-              cx="22"
-              cy="22"
-              rx="16.5"
-              ry="5.3"
-              transform="rotate(55 22 22)"
-            />
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            {/* Only the switch backdrop is displaced. Keep its text and icons sharp. */}
+            <filter id="mode-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+              <feImage href={capsuleNormal} width="100%" height="100%" preserveAspectRatio="none" result="rim" />
+              <feDisplacementMap in="SourceGraphic" in2="rim" scale={glass.refraction} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <linearGradient id="orbit-light" x2=".7" y2="1">
+              <stop stopColor="#fff" /><stop offset="1" stopColor="#8bc4ff" />
+            </linearGradient>
+          </defs>
+          <g transform="rotate(-34 24 24)" stroke="url(#orbit-light)" strokeWidth="1.8">
+            <ellipse cx="24" cy="24" rx="23" ry="9" />
+            <path d="M8 21a16.3 16.3 0 0 1 32 0M8 27a16.3 16.3 0 0 0 32 0" />
           </g>
-          <circle cx="22" cy="22" r="3" fill="currentColor" />
-          <circle cx="37" cy="10" r="1.9" fill="currentColor" />
+          <path d="M24 13c1 8 2 10 9 11-7 1-8 3-9 11-1-8-2-10-9-11 7-1 8-3 9-11Z" fill="white" />
+          <circle cx="41.6" cy="9" r="2.8" fill="white" />
         </svg>
         <div>
-          <h1>Media Galaxy</h1>
-          <button ref={infoButton} className="atlas-info" disabled={!graph} aria-haspopup="dialog"
+          <h1>Media <em>Galaxy</em></h1>
+          <button ref={infoButton} className="atlas-info" disabled={!graph || switching} aria-haspopup="dialog"
             aria-label={'About the ' + (medium === 'music' ? 'music' : 'movie') + ' atlas'}
             onClick={() => setAbout(true)}>
             {medium === 'music' ? 'Music atlas' : 'Movie atlas'} <Info aria-hidden="true" />
@@ -117,14 +99,20 @@ export default function App() {
         </div>
       </header>
       {about && graph && <AtlasInfo graph={graph} onClose={() => setAbout(false)} />}
-      <nav data-medium={medium} className="modes" aria-label="Media universe">
+      <nav ref={switchRef} onKeyDown={event => {
+        if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return
+        event.preventDefault()
+        const next = event.currentTarget.querySelector<HTMLButtonElement>('[aria-pressed=false]')
+        next?.focus()
+        next?.click()
+      }} data-medium={medium} className="modes" aria-label="Media universe">
         {(['music', 'movies'] as const).map((m) => (
           <button
             key={m}
             aria-pressed={m === medium}
             onClick={() => {
               if (m !== medium) {
-                setGraph(null)
+                if (!publicSession()) setGraph(null)
                 setFailed(false)
                 setRequested(null)
                 navigateMedia(m, memory.current[m]?.selected ?? null)
@@ -137,51 +125,22 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {movieManager && ManagedMovies ? (
-        <Suspense fallback={<section className="state">Opening movie galaxy…</section>}>
-          <ManagedMovies graph={graph} onGraph={setGraph} initial={memory.current.movies}
-            remember={m => { memory.current.movies = m }} />
-        </Suspense>
-      ) : managed && ManagedLibrary ? (
-        <Suspense fallback={<section className="state" role="status">Opening your library…</section>}>
-          <ManagedLibrary graph={graph} onGraph={setGraph} initial={memory.current.music}
-            remember={(m) => { memory.current.music = m }} />
-        </Suspense>
-      ) : graph?.nodes.length ? (
+      {graph?.nodes.length ? (
+        <>
+        {switching && <span role="status" className="switch-status">Opening {medium === 'movies' ? 'Movies' : 'Music'}…</span>}
+        <div className="atlas-content" inert={switching}>
         <Explorer
-          key={medium}
-          requested={requested}
+          key={graph.medium}
+          suspended={switching}
+          requested={switching ? null : requested}
           graph={graph}
-          initial={memory.current[medium]}
+          initial={memory.current[graph.medium]}
           remember={(m) => {
-            memory.current[medium] = m
+            memory.current[graph.medium] = m
           }}
         />
-      ) : privateMode && (!privateFile || failed || !localPreview) ? (
-        <section className="state">
-          <h2>
-            {localPreview
-              ? 'Open a local library atlas'
-              : 'Private preview requires localhost development mode'}
-          </h2>
-          {localPreview && (
-            <label>
-              Choose curated.json or a legacy atlas
-              <input
-                type="file"
-                accept=".json,application/json"
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) {
-                    setFailed(false)
-                    setPrivateFile(file)
-                  }
-                }}
-              />
-            </label>
-          )}
-          {failed && <p role="alert">Couldn’t read this private catalog.</p>}
-        </section>
+        </div>
+        </>
       ) : (
         <section className="state" role="status">
           <h2>
@@ -204,6 +163,9 @@ export default function App() {
         </section>
       )}
     </main>
+    </CurrentGlass.Provider>
+    </StellarPalette.Provider>
+    </SetStellarPalette.Provider>
     </EnvironmentSettings.Provider>
   )
 }

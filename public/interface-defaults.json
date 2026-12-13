@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "config": {
+    "navOpacity": 6,
+    "navBlur": 1,
+    "navTint": "#101015",
+    "navIntensity": 0,
+    "refraction": 14,
+    "highlights": 56,
+    "reflections": 45,
+    "navShadow": 50,
+    "navRadius": 32,
+    "panelOpacity": 0,
+    "panelBlur": 4,
+    "panelTint": "#ffffff",
+    "panelIntensity": 40,
+    "border": 50,
+    "panelRadius": 30,
+    "panelShadow": 50,
+    "optical": true,
+    "bevel": 50,
+    "ior": 150,
+    "dispersion": 10,
+    "internal": 45,
+    "lensOpacity": 4.5,
+    "lensTint": "#ffffff",
+    "spring": 50,
+    "stretch": 50
+  }
+}

@@ -45,7 +45,7 @@ test.describe('Portrait ambient mode', () => {
 })
 
 test('the environment freezes, restores its camera, and releases preset resources', async({page})=>{
-  await page.goto('http://127.0.0.1:4174/?catalog=synthetic')
+  await page.goto('http://127.0.0.1:4274/?catalog=synthetic')
   const result = await page.evaluate(async()=>{
     const path='/src/render/AtlasScene.ts'
     const {AtlasScene}=await import(path)
@@ -99,7 +99,7 @@ test('the environment freezes, restores its camera, and releases preset resource
 
 test('reduced motion leaves ambient camera, sky and idle frame count still',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('http://127.0.0.1:4174/?catalog=synthetic')
+  await page.goto('http://127.0.0.1:4274/?catalog=synthetic')
   const sample=await page.evaluate(async()=>{
     const path='/src/render/AtlasScene.ts'
     const {AtlasScene}=await import(path)

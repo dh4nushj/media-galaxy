@@ -2,10 +2,6 @@
 
 Explore music and cinema as a 3D map. Each star is a recording, film or TV work. Select one to see where its outgoing recommendations lead, inspect the evidence for a connection, or share a link to that selection.
 
-![The curated music atlas at its opening camera position](docs/screenshots/curated-music.png)
-
-![A selection in the expanded public cinema atlas](docs/screenshots/curated-cinema.png)
-
 ## Explore
 
 - Orbit, zoom, type a title or browse the keyboard-accessible HTML directory. Touch layouts include a keyboard trigger. The directory and selection controls also work without WebGL.
@@ -37,29 +33,8 @@ npm run dev
 
 For a production preview, run `npm run build` followed by `npm run preview`. A static file server can serve the contents of `dist/`. The public app loads its catalogs, fonts and graphics from the site itself. Share links use query parameters on the root page, for example `/?mode=movies&id=film-Q374172`.
 
-## Architecture
+## Runtime assets and verification
 
-- `src/graph` validates versioned graph JSON at load time and implements local search, adjacency queries and weighted routing.
-- `src/render` owns Three.js resources, the camera and picking. `src/ui` owns selection, navigation, accessible controls, stale-load handling and retry. The browser loads each medium on demand.
-- `public/data` contains the production graphs (`recordings.json` and `cinema.json`), synthetic fixtures and earlier demo data. The Python pipeline in `data/scripts` runs offline for fixture verification and catalog preparation. Serving or building the public site requires only the checked-in assets and Node toolchain.
+The sky, gas, stellar surfaces and accretion flow use original procedural artwork. The optical glass adapts gentpan liquidglass under the [MIT license](public/gentpan-license.txt). Keep the music release noncommercial and retain all distributed attribution and license files.
 
-## Verification and limitations
-
-```sh
-npm run lint
-npm test
-npm run build
-npx playwright install chromium
-python3.14 -m venv .venv
-.venv/bin/python -m pip install -r data/requirements-layout.txt
-.venv/bin/python -m unittest discover -s data/scripts
-npm run data:check
-.venv/bin/python data/scripts/build_cinema.py --check
-npm run test:e2e
-```
-
-Some works have few connections and directed paths can be unreachable. Some recording years and release credits are unavailable. Benchmark timings cover Chromium with software WebGL and emulated portrait viewports. Physical mobile GPU performance remains unmeasured. [Measurements and release handoff](PROJECT_STATUS.md)
-
-## Local Catalog Manager
-
-Contributors with a local Python environment can run `npm run catalog` to import and curate their own library on loopback. Keep personal exports in ignored `data/imports/` and managed graphs, curation requests, responses and captures in ignored `data/private/`. The hosted public atlas runs independently of this workflow. [Local music workflow](docs/AI-CURATOR.md) · [Movie synchronization](data/cinema/LOCAL-MOVIES.md)
+Run `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` with Playwright Chromium installed. Public catalog validation is in `tests/published.test.ts`. The older demo graphs are regression fixtures under `tests/`.

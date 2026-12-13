@@ -33,7 +33,7 @@ test('decorative landmark can stay disabled across reloads during exploration', 
 })
 
 test('wheel input stops a focus flight at the current target', async ({ page }) => {
-  await page.goto('http://127.0.0.1:4174/?catalog=synthetic')
+  await page.goto('http://127.0.0.1:4274/?catalog=synthetic')
   const result = await page.evaluate(async () => {
     const modulePath = '/src/render/AtlasScene.ts'
     const { AtlasScene } = await import(modulePath)
@@ -52,4 +52,29 @@ test('wheel input stops a focus flight at the current target', async ({ page }) 
     } finally { scene.dispose(); host.remove() }
   })
   expect(result).toBeLessThan(.0001)
+})
+
+test('catalog handoff keeps the canvas, handles reversal and honors reduced motion', async ({page}) => {
+  await page.goto('/?catalog=synthetic')
+  await page.waitForSelector('.star-label:visible')
+  const canvas = await page.locator('canvas').elementHandle()
+  const modes = page.locator('.modes button')
+  const blend = page.locator('[data-handoff] .node-labels')
+  await modes.last().click()
+  await expect(blend).toHaveCount(1)
+  await page.waitForFunction(() => {
+    const value = document.querySelector<HTMLElement>('[data-handoff] .node-labels')?.style.opacity
+    return !!value && +value > 0 && +value < 1
+  })
+  await expect(page.locator('.viewport')).toHaveCSS('opacity','1')
+  await modes.first().click()
+  await expect(page.getByRole('button',{name:'About the music atlas'})).toBeEnabled()
+  await expect(blend).toHaveCSS('opacity','1')
+  expect(await canvas.evaluate(el=>el===document.querySelector('canvas'))).toBe(true)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await modes.last().click()
+  await expect(page.getByRole('button',{name:'About the movie atlas'})).toBeEnabled()
+  await expect(page.locator('.star-label:visible').first()).toBeVisible()
+  await expect(blend).toHaveCSS('opacity','1')
+  await expect(page.locator('.canvas-bridge canvas')).toHaveCount(0)
 })

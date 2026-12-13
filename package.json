@@ -8,14 +8,11 @@
   },
   "scripts": {
     "dev": "vite",
-    "catalog": "vite --mode catalog --host 127.0.0.1 --open '/?catalog=private'",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "data:generate": "python3 data/scripts/generate.py",
-    "data:check": "python3 data/scripts/generate.py --check"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest'
-import catalog from '../public/data/music-real.json'
+import catalog from './music-real.json'
 import { validateGraph } from '../src/graph/schema'
 import { indexNodes } from '../src/graph/queries'
 import { SearchIndex } from '../src/graph/search'

@@ -35,7 +35,8 @@ test.describe('Touch discovery', () => {
     const visited = new Set()
     for (let i = 0; i < 5; i++) {
       await page.getByRole('button', { name: 'Discover a random star' }).tap()
-      await expect(page.locator('.inspector .film-info')).toBeVisible()
+      await expect(page.locator('.inspector')).toHaveAttribute('data-sheet', 'collapsed')
+      await expect(page.locator('.inspector h2')).toBeVisible()
       expect(new URL(page.url()).searchParams.get('mode')).toBe('movies')
       visited.add(new URL(page.url()).searchParams.get('id'))
       await expect(page.locator('.selection-pulse')).toBeHidden()
@@ -45,7 +46,7 @@ test.describe('Touch discovery', () => {
 })
 
 test('the projected landmark accepts a tap only while enabled', async ({ page }) => {
-  await page.goto('http://127.0.0.1:4174/?catalog=synthetic')
+  await page.goto('http://127.0.0.1:4274/?catalog=synthetic')
   const point = await page.evaluate(async () => {
     const modulePath = '/src/render/AtlasScene.ts'
     const { AtlasScene } = await import(modulePath)

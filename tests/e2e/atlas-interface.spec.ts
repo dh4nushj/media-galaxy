@@ -31,11 +31,20 @@ test('the compact sheet keeps the core, close control and dock accessible while 
   await expect(close).toBeVisible()
   const bounds = await sheet.boundingBox()
   expect(bounds!.y).toBeGreaterThan(667 / 2)
+  const handle = sheet.getByRole('button', { name: 'Expand details' })
+  await handle.focus()
+  await page.keyboard.press('Enter')
+  await expect(sheet).toHaveAttribute('data-sheet', 'half')
+  await page.keyboard.press('Space')
+  await expect(sheet).toHaveAttribute('data-sheet', 'expanded')
+  await page.setViewportSize({ width: 320, height: 530 })
   const before = await close.boundingBox()
   await sheet.locator('.inspector-body').evaluate(el => { el.scrollTop = el.scrollHeight })
   expect(await close.boundingBox()).toEqual(before)
   const dock = await page.getByRole('group', { name: 'Map tools' }).boundingBox()
-  expect(dock!.y).toBeGreaterThan(bounds!.y + bounds!.height)
+  const expanded = await sheet.boundingBox()
+  expect(dock!.y).toBeGreaterThan(expanded!.y + expanded!.height)
+  expect(expanded!.y).toBeGreaterThan(40)
   expect(dock!.x).toBeGreaterThanOrEqual(0)
   expect(dock!.x + dock!.width).toBeLessThanOrEqual(320)
   await close.click()
@@ -45,7 +54,7 @@ test('the compact sheet keeps the core, close control and dock accessible while 
 test('dismisses the first visit guide and reopens instructions and catalog colors on touch', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
   try {
-    await page.goto('http://127.0.0.1:4173/')
+    await page.goto('http://127.0.0.1:4273/')
     const guide = page.getByRole('region', { name: 'Exploration instructions' })
     await expect(guide).toBeVisible()
     await guide.getByRole('button', { name: 'Dismiss instructions' }).tap()
@@ -63,4 +72,31 @@ test('dismisses the first visit guide and reopens instructions and catalog color
       await page.getByRole('button', { name: 'Close atlas information' }).tap()
     }
   } finally { await page.close() }
+})
+
+test('dragging the handle changes one sheet stop and keeps that stop on the next selection', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?catalog=synthetic')
+  const discover = page.getByRole('button', { name: 'Discover a random star' })
+  await discover.click()
+  const sheet = page.locator('.inspector')
+  const handle = sheet.locator('.sheet-handle')
+  const drag = async (dy: number) => {
+    const box = (await handle.boundingBox())!
+    const x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + dy, { steps: 5 })
+    await page.mouse.up()
+  }
+  await expect(sheet).toHaveAttribute('data-sheet', 'collapsed')
+  await drag(-70)
+  await expect(sheet).toHaveAttribute('data-sheet', 'half')
+  const title = await sheet.locator('h2').textContent()
+  await discover.click()
+  await expect(sheet.locator('h2')).not.toHaveText(title!)
+  await expect(sheet).toHaveAttribute('data-sheet', 'half')
+  await drag(70)
+  await expect(sheet).toHaveAttribute('data-sheet', 'collapsed')
 })
