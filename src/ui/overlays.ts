@@ -52,7 +52,7 @@ export function watchOverlays(host: HTMLElement, scene: AtlasScene, glass: Appea
   const root = host.closest('.universe')!
   const nav = root.querySelector<HTMLElement>('.modes')!
   const reduced = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)')
-  const controls = '.modes,.trail-launch,.discovery-tools,.zoom-tools,.map-tools,.query:not(:empty)'
+  const controls = '.modes,.trail-launch,.discovery-tools,.zoom-tools,.map-tools,.query[aria-hidden="false"]'
   const panels = '.brand,.inspector,.exploration-guide,.route,.secondary-tools:popover-open'
   let frame = 0
   let boxes: Box[] = [], lenses: Lens[] = []
@@ -106,6 +106,9 @@ export function watchOverlays(host: HTMLElement, scene: AtlasScene, glass: Appea
   tree.observe(root,{childList:true})
   const content = root.querySelector('.atlas-content')
   if (content) tree.observe(content,{childList:true})
+  // Search keeps its text between keystrokes. Hiding it can leave its size unchanged.
+  const query = root.querySelector('.query')
+  if (query) tree.observe(query, { attributeFilter: ['aria-hidden'] })
   nav.addEventListener('lensmove',sync)
   reduced.addEventListener('change',schedule)
   root.addEventListener('toggle',refresh,true)

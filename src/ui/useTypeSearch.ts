@@ -167,7 +167,9 @@ export function useTypeSearch(
     const edit = () => { if (input && !composing) update(input.value) }
     const pointer = (e: PointerEvent) => {
       if (e.target instanceof Element && e.target.closest('.search-choices')) return
-      if (e.target !== input && buffer) clear()
+      if (e.target === input) return
+      if (nativeActive()) input?.blur()
+      else if (buffer) clear()
     }
     const blur = () => { composing = false; clear() }
     input?.addEventListener('input', edit)
